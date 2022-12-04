@@ -37,24 +37,15 @@ func Logging(c *gin.Context) {
 
 	requestId := uuid.New().String()
 	c.Set("RequestId", requestId)
-	list := c.Request.URL.Query()["Action"]
+	list := c.Request.URL.Query().Get("Action")
 	if len(list) == 0 {
 		handler.ReplyString(c, http.StatusBadRequest, "request action is missing")
 		c.Abort()
 		return
 	}
-	c.Set("Action", list[0])
+	c.Set("Action", list)
 
-	if len(requestBody) != 0 {
-		var bodyMap map[string]string
-		err = json.Unmarshal(requestBody, &bodyMap)
-		if err != nil {
-			handler.ReplyString(c, http.StatusBadRequest, "request body is malformed")
-			c.Abort()
-			return
-		}
-		c.Set("RequestBody", bodyMap)
-	}
+	c.Set("RequestBody", string(requestBody))
 
 	method := c.Request.Method
 	ip := c.ClientIP()

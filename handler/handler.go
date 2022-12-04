@@ -2,58 +2,42 @@ package handler
 
 import (
 	"encoding/json"
+	"fmt"
 	"github.com/gin-gonic/gin"
+	log "github.com/sirupsen/logrus"
 	"net/http"
 	"reflect"
 )
 
 type Response struct {
-	RequestId string `json:"RequestId"`
-	Code      int    `json:"Code"`
-	Message   any    `json:"Message"`
+	RequestId string `json:"requestId"`
+	Code      int    `json:"code"`
+	Message   any    `json:"message"`
 }
 
 func Dispatch(c *gin.Context, base any) {
-	queries := c.Request.URL.Query()
-	body := c.GetStringMapString("RequestBody")
+	body := c.GetString("RequestBody")
 
 	method := reflect.ValueOf(base).MethodByName(c.GetString("Action"))
 	if !method.IsValid() {
 		ReplyString(c, http.StatusNotFound, "request action does not exist")
 	} else {
 		Type := method.Type()
-		param := Type.In(0).Elem()
-		ptr := reflect.New(param)
-		for i := param.NumField() - 1; i >= 0; i-- {
-			fieldTag := param.Field(i).Tag.Get("json")
-			str := ""
-			if v, ok := body[fieldTag]; ok {
-				str = v
-			} else {
-				if len(queries[fieldTag]) != 0 {
-					str = queries[fieldTag][0]
-				}
-			}
-			field := ptr.Elem().FieldByName(param.Field(i).Name)
-			if str != "" {
-				if ptr.Elem().FieldByName(param.Field(i).Name).Kind() == reflect.String {
-					field.SetString(str)
-				} else {
-					err := json.Unmarshal([]byte(str), field.Interface())
-					if err != nil {
-						ReplyString(c, http.StatusBadRequest, "failed to parse request body")
-						return
-					}
-				}
-			}
-			//ptr.Elem().FieldByName(param.Field(i).Name).Set(reflect.ValueOf("xxx"))
+		ctx := reflect.ValueOf(c)
+		param := Type.In(1).Elem()
+		ptr, err := parse([]byte(body), param)
+		if err != nil {
+			ReplyString(c, http.StatusBadRequest, "failed to parse request body")
+			return
 		}
-		rst := method.Call([]reflect.Value{ptr})[0]
-		c.JSON(http.StatusOK, Response{
-			RequestId: c.GetString("RequestId"),
-			Code:      http.StatusOK,
-			Message:   rst.Interface(),
-		})
+		rst := method.Call([]reflect.Value{ctx, ptr})[0]
+		if !c.IsAborted() {
+			c.JSON(http.StatusOK, Response{
+				RequestId: c.GetString("RequestId"),
+				Code:      http.StatusOK,
+				Message:   rst.Interface(),
+			})
+		}
 	}
 }
 
@@ -63,4 +47,21 @@ func ReplyString(c *gin.Context, code int, msg string) {
 		Code:      code,
 		Message:   msg,
 	})
+}
+
+func Errorf(c *gin.Context, format string, a ...any) {
+	ReplyString(c, http.StatusBadRequest, fmt.Sprintf(format, a...))
+	c.Abort()
+}
+
+func parse(body []byte, param reflect.Type) (reflect.Value, error) {
+	ptr := reflect.New(param).Interface()
+	if len(body) != 0 {
+		err := json.Unmarshal(body, &ptr)
+		if err != nil {
+			log.Error(err)
+			return reflect.Value{}, err
+		}
+	}
+	return reflect.ValueOf(ptr), nil
 }

@@ -1,27 +1,22 @@
 package main
 
 import (
+	"github.com/bgmp/config"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
-	"gopkg.in/natefinch/lumberjack.v2"
+	"github.com/spf13/viper"
 	"net/http"
 )
 
 func main() {
+	// init
+	config.Init()
+
 	// gin
 	g := gin.New()
-	Load(g)
+	Load(g, gin.LoggerWithWriter(log.StandardLogger().Out))
 
-	// log rotation
-	log.SetOutput(&lumberjack.Logger{
-		Filename:   "log/bgmp.log",
-		MaxSize:    10, // megabytes
-		MaxBackups: 3,
-		MaxAge:     28, //days
-	})
-
-	// TODO viper.GetString("addr")
-	addr := ":8765"
+	addr := viper.GetString("addr")
 
 	log.Infof("Start to listening the incoming requests on http address: %s", addr)
 	log.Info(http.ListenAndServe(addr, g).Error())

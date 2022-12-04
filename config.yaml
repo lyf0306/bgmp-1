@@ -1,0 +1,20 @@
+addr: :8765
+log:
+  location: log/bgmp.log
+  maxSize: 10       # megabytes
+  maxBackups: 3
+  maxAge: 28        # days
+swagger:
+  title: Blood Glucose Mini Program API
+  version: 0.1
+  host: 47.104.23.68:9090
+db:
+  name: BG
+  addr: localhost:8123
+  username: root
+  password: 1234
+gormlog: true
+encrypt:
+  jwt_secret: Rtx8BPKOEF2mB6mGVKENIPWYQS3JOEYijxR42qRgq0iBb5
+appid: wx6ac91e169bfeb7da
+appSecret: 7ebf9731ea92c995a642034bc0d973e8
