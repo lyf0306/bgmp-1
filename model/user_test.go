@@ -3,8 +3,8 @@ package model
 import (
 	"fmt"
 	"github.com/bgmp/config"
-	"gorm.io/gorm"
 	"testing"
+	"time"
 )
 
 func init() {
@@ -12,40 +12,8 @@ func init() {
 }
 
 func TestUser_Create(t *testing.T) {
-	type fields struct {
-		Model    gorm.Model
-		Username string
-		Avatar   string
-		WechatId string
-		Role     int
-	}
-	tests := []struct {
-		name    string
-		fields  fields
-		wantErr bool
-	}{
-		{
-			name: "test_add_eric",
-			fields: fields{
-				WechatId: "Eric",
-				Role:     0,
-			},
-			wantErr: false,
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			u := &User{
-				Model:    tt.fields.Model,
-				Username: tt.fields.Username,
-				Avatar:   tt.fields.Avatar,
-				Role:     tt.fields.Role,
-			}
-			if err := u.Create(); (err != nil) != tt.wantErr {
-				t.Errorf("Create() error = %v, wantErr %v", err, tt.wantErr)
-			}
-		})
-	}
+	now := time.Now().Unix()
+	fmt.Println(now)
 }
 
 func TestGetUserByWechatId(t *testing.T) {

@@ -14,4 +14,20 @@ CREATE TABLE `users` (
 create index Wechat
     on users (open_id);
 
+CREATE TABLE `bgs` (
+                         `id` int NOT NULL AUTO_INCREMENT,
+                         `time` timestamp NULL DEFAULT NULL,
+                         `value` float,
+                         `type` tinyint,
+                         `user_id` int NULL DEFAULT 0,
+                         `created_at` timestamp NULL DEFAULT NULL,
+                         `updated_at` timestamp NULL DEFAULT NULL,
+                         `deleted_at` timestamp NULL DEFAULT NULL,
+                         constraint bg_pk
+                             primary key (`id`)
+) DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+create index bg__user_id
+    on bgs (user_id);
+
 
