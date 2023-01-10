@@ -26,7 +26,7 @@ func Init() {
 	}}
 	formatter.Line = true
 	log.SetFormatter(&formatter)
-
+	log.SetLevel(log.DebugLevel)
 	log.SetOutput(&logger)
 
 	// mysql

@@ -2,6 +2,7 @@ package model
 
 import (
 	"gorm.io/gorm"
+	"strings"
 	"time"
 )
 
@@ -31,8 +32,13 @@ const (
 	Night
 )
 
-type Bg struct {
+type BgMeta struct {
 	gorm.Model
+	UserId uint `json:"user_id"`
+}
+
+type Bg struct {
+	BgMeta
 	BgField
 }
 
@@ -45,20 +51,50 @@ const (
 )
 
 type BgField struct {
-	Time   time.Time `json:"time"`
-	Value  float64   `json:"value"`
-	Type   BgType    `json:"type"`
-	UserId uint      `json:"user_id"`
+	Time  time.Time `json:"time"`
+	Value float64   `json:"value"`
+	Type  BgType    `json:"type"`
 }
 
 func (b *Bg) Create(db *gorm.DB) error {
 	return db.Create(b).Error
 }
 
+func (b *Bg) Delete(db *gorm.DB) error {
+	return db.Delete(b).Error
+}
+
+type BgView struct {
+	Type string `json:"type"`
+	BgField
+}
+
+func ListBgs(db *gorm.DB, where map[string]any) []BgField {
+	var bgs []BgField
+	db.Table(Bg_Table).Where(where).Order(Bg_Time + " DESC").Find(&bgs)
+	return bgs
+}
+
+func ListBgViews(db *gorm.DB, where map[string]any) []BgView {
+	var bgs []BgView
+	rows := ListBgs(db, where)
+	for i := range rows {
+		if rows[i].Type == MalBgType {
+			continue
+		}
+		bgs = append(bgs, BgView{
+			Type:    FormatBgType(rows[i].Type),
+			BgField: rows[i],
+		})
+	}
+	return bgs
+}
+
 type BgType int
 
 func (id *BgType) UnmarshalJSON(data []byte) error {
-	*id = ParseBgType(string(data))
+	raw := strings.Trim(string(data), "\"")
+	*id = ParseBgType(raw)
 	return nil
 }
 

@@ -6,6 +6,7 @@ import (
 	"github.com/bgmp/handler/ping"
 	"github.com/bgmp/handler/user"
 	"github.com/bgmp/middleware"
+	"github.com/gin-contrib/gzip"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
@@ -17,6 +18,7 @@ func Load(g *gin.Engine, mw ...gin.HandlerFunc) *gin.Engine {
 	// Middlewares.
 	g.Use(gin.Recovery())
 	g.Use(mw...)
+	g.Use(gzip.Gzip(gzip.DefaultCompression))
 
 	// 404 Handler.
 	g.NoRoute(func(c *gin.Context) {

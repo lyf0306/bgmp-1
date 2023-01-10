@@ -50,6 +50,7 @@ func Logging(c *gin.Context) {
 	method := c.Request.Method
 	ip := c.ClientIP()
 
+	log.Infof("---------------------- %s ----------------------", requestId)
 	log.WithFields(log.Fields{
 		"requestId": requestId,
 		"method":    method,
@@ -79,12 +80,10 @@ func Logging(c *gin.Context) {
 	} else {
 		log.WithFields(log.Fields{
 			"requestId": rsp.RequestId,
-			"method":    method,
-			"path":      path,
 			"code":      rsp.Code,
 			"message":   rsp.Message,
-			"ip":        ip,
 			"latency":   latency,
 		}).Info()
 	}
+	log.Info("------------------------------------------------------------------")
 }
