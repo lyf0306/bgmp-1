@@ -32,6 +32,20 @@ const (
 	Night
 )
 
+var Tags = []string{
+	"空腹",
+	"早餐后",
+	"上午加餐",
+	"午餐前",
+	"午餐后",
+	"下午加餐",
+	"晚餐前",
+	"晚餐后",
+	"晚间加餐",
+	"睡前",
+	"夜间",
+}
+
 type BgMeta struct {
 	gorm.Model
 	UserId uint `json:"user_id"`
@@ -60,32 +74,64 @@ func (b *Bg) Create(db *gorm.DB) error {
 	return db.Create(b).Error
 }
 
+func (b *Bg) Get(db *gorm.DB) error {
+	return db.First(b).Error
+}
+
 func (b *Bg) Delete(db *gorm.DB) error {
 	return db.Delete(b).Error
 }
 
-type BgView struct {
-	Type string `json:"type"`
-	BgField
+func (b *Bg) Save(db *gorm.DB) error {
+	return db.Save(b).Error
 }
 
-func ListBgs(db *gorm.DB, where map[string]any) []BgField {
-	var bgs []BgField
-	db.Table(Bg_Table).Where(where).Order(Bg_Time + " DESC").Find(&bgs)
+type BgView struct {
+	ID    uint    `json:"id"`
+	Type  string  `json:"type"`
+	Time  int64   `json:"time"`
+	Value float64 `json:"value"`
+}
+
+func FormatBgView(field *Bg) BgView {
+	return BgView{
+		ID:    field.ID,
+		Type:  FormatBgType(field.Type),
+		Time:  field.Time.Unix(),
+		Value: field.Value,
+	}
+}
+
+type BgSelectConditions struct {
+	Start Time   `json:"start"`
+	End   Time   `json:"end"`
+	Type  BgType `json:"type"`
+}
+
+func ListBgs(db *gorm.DB, where map[string]any, conditions *BgSelectConditions) []Bg {
+	var bgs []Bg
+	sql := db.Table(Bg_Table).Where(where)
+	if conditions.Start.Time.Unix() != 0 {
+		sql = sql.Where(GtEq(Bg_Time, conditions.Start.Time))
+	}
+	if conditions.End.Time.Unix() != 0 {
+		sql = sql.Where(LtEq(Bg_Time, conditions.End.Time))
+	}
+	if conditions.Type != MalBgType {
+		sql = sql.Where(Eq(Bg_Type, conditions.Type))
+	}
+	sql.Find(&bgs)
 	return bgs
 }
 
-func ListBgViews(db *gorm.DB, where map[string]any) []BgView {
+func ListBgViews(db *gorm.DB, where map[string]any, conditions *BgSelectConditions) []BgView {
 	var bgs []BgView
-	rows := ListBgs(db, where)
+	rows := ListBgs(db, where, conditions)
 	for i := range rows {
 		if rows[i].Type == MalBgType {
 			continue
 		}
-		bgs = append(bgs, BgView{
-			Type:    FormatBgType(rows[i].Type),
-			BgField: rows[i],
-		})
+		bgs = append(bgs, FormatBgView(&rows[i]))
 	}
 	return bgs
 }

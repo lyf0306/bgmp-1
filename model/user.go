@@ -25,16 +25,12 @@ func (u *User) Create() error {
 	return config.DB.Create(u).Error
 }
 
-func GetUserById(id uint) (user *User, err error) {
-	var users []User
-	config.DB.Where("id = ?", id).Find(&users)
-	if len(users) != 1 {
-		log.Info("the number of matched users is not 1")
-		err = errors.New("the number of matched users is not 1")
-		return
-	}
-	user = &users[0]
-	return
+func (u *User) Get(db *gorm.DB) error {
+	return db.First(u).Error
+}
+
+func (u *User) Save(db *gorm.DB) error {
+	return db.Save(u).Error
 }
 
 func GetUserByOpenId(openid string) (user *User, err error) {

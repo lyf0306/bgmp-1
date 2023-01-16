@@ -1,0 +1,30 @@
+package service
+
+import (
+	"github.com/spf13/viper"
+	"os"
+	"path/filepath"
+)
+
+func UploadFile(sid string, content []byte) (link string, err error) {
+	root := viper.GetString("fslocation")
+	dir1 := sid[:2]
+	dir2 := sid[2:4]
+	path := filepath.Join(root, dir1, dir2)
+	err = os.MkdirAll(path, os.ModePerm)
+	if err != nil {
+		return
+	}
+	link = filepath.Join(dir1, dir2, sid)
+	err = os.WriteFile(filepath.Join(root, link), content, 0644)
+	if err != nil {
+		return
+	}
+	return
+}
+
+func DownloadFile(link string) (content []byte, err error) {
+	root := viper.GetString("fslocation")
+	path := filepath.Join(root, link)
+	return os.ReadFile(path)
+}

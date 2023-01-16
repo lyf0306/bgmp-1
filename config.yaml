@@ -8,6 +8,8 @@ swagger:
   title: Blood Glucose Mini Program API
   version: 0.1
   host: 47.104.23.68:9090
+apibase: /bgmp
+fslocation: files
 db:
   name: BG
   addr: localhost:8123

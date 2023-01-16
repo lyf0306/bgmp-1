@@ -1,6 +1,7 @@
 package user
 
 import (
+	"github.com/bgmp/config"
 	"github.com/bgmp/handler"
 	"github.com/bgmp/middleware"
 	"github.com/bgmp/model"
@@ -8,14 +9,16 @@ import (
 )
 
 func (b Base) GetUserInfo(c *gin.Context, req *GetUserInfoRequest) *GetUserInfoResponse {
-	user, err := model.GetUserById(middleware.GetUserId(c))
+	u := &model.User{}
+	u.ID = middleware.GetUserId(c)
+	err := u.Get(config.DB)
 	if err != nil {
 		handler.Errorf(c, "用户不存在")
 		return nil
 	}
 	return &GetUserInfoResponse{
-		Username: user.Username,
-		Avatar:   user.Avatar,
+		Username: u.Username,
+		Avatar:   u.Avatar,
 	}
 }
 

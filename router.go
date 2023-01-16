@@ -3,15 +3,15 @@ package main
 import (
 	"github.com/bgmp/handler"
 	"github.com/bgmp/handler/auth"
+	"github.com/bgmp/handler/file"
 	"github.com/bgmp/handler/ping"
 	"github.com/bgmp/handler/user"
 	"github.com/bgmp/middleware"
 	"github.com/gin-contrib/gzip"
 	"github.com/gin-gonic/gin"
+	"github.com/spf13/viper"
 	"net/http"
 )
-
-const ApiBase = "/bgmp"
 
 // Load loads the middlewares, routes, handlers.
 func Load(g *gin.Engine, mw ...gin.HandlerFunc) *gin.Engine {
@@ -25,7 +25,7 @@ func Load(g *gin.Engine, mw ...gin.HandlerFunc) *gin.Engine {
 		handler.ReplyString(c, http.StatusNotFound, "The incorrect API route.")
 	})
 
-	u := g.Group(ApiBase)
+	u := g.Group(viper.GetString("apibase"))
 	u.Use(middleware.Logging)
 	{
 		u.Any("/ping", ping.DefaultHandler)
@@ -37,6 +37,11 @@ func Load(g *gin.Engine, mw ...gin.HandlerFunc) *gin.Engine {
 			api.Any("/user", user.DefaultHandler)
 		}
 	}
+
+	f := g.Group(viper.GetString("apibase") + "/api/files")
+	f.Use(middleware.NonJsonLogging)
+	f.POST("/upload", middleware.JWT, file.UploadFile)
+	f.GET("/download", file.DownloadFile)
 
 	return g
 }

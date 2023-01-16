@@ -7,7 +7,6 @@ import (
 	"github.com/bgmp/model"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
-	"time"
 )
 
 func (b Base) AddBg(c *gin.Context, req *AddBgRequest) *AddBgResponse {
@@ -16,7 +15,7 @@ func (b Base) AddBg(c *gin.Context, req *AddBgRequest) *AddBgResponse {
 			UserId: middleware.GetUserId(c),
 		},
 		BgField: model.BgField{
-			Time:  time.Unix(req.Time, 0),
+			Time:  req.Time.Time,
 			Value: req.Value,
 			Type:  req.Type,
 		},
@@ -33,7 +32,7 @@ func (b Base) AddBg(c *gin.Context, req *AddBgRequest) *AddBgResponse {
 }
 
 type AddBgRequest struct {
-	Time  int64        `json:"time"`
+	Time  model.Time   `json:"time"`
 	Value float64      `json:"value"`
 	Type  model.BgType `json:"type"`
 }
