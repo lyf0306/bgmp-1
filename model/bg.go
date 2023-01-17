@@ -1,13 +1,14 @@
 package model
 
 import (
+	"errors"
 	"gorm.io/gorm"
 	"strings"
 	"time"
 )
 
 const (
-	MalBgType = iota
+	BgNull = iota
 	// 空腹
 	EmptyStomach
 	// 早餐后
@@ -30,6 +31,7 @@ const (
 	BeforeSleep
 	// 夜间
 	Night
+	MalBgType = -1
 )
 
 var Tags = []string{
@@ -117,7 +119,7 @@ func ListBgs(db *gorm.DB, where map[string]any, conditions *BgSelectConditions) 
 	if conditions.End.Time.Unix() != 0 {
 		sql = sql.Where(LtEq(Bg_Time, conditions.End.Time))
 	}
-	if conditions.Type != MalBgType {
+	if conditions.Type != BgNull {
 		sql = sql.Where(Eq(Bg_Type, conditions.Type))
 	}
 	sql.Find(&bgs)
@@ -128,7 +130,7 @@ func ListBgViews(db *gorm.DB, where map[string]any, conditions *BgSelectConditio
 	var bgs []BgView
 	rows := ListBgs(db, where, conditions)
 	for i := range rows {
-		if rows[i].Type == MalBgType {
+		if rows[i].Type == BgNull {
 			continue
 		}
 		bgs = append(bgs, FormatBgView(&rows[i]))
@@ -141,11 +143,16 @@ type BgType int
 func (id *BgType) UnmarshalJSON(data []byte) error {
 	raw := strings.Trim(string(data), "\"")
 	*id = ParseBgType(raw)
+	if *id == MalBgType {
+		return errors.New("invalid bg type")
+	}
 	return nil
 }
 
 func ParseBgType(t string) BgType {
 	switch t {
+	case "":
+		return BgNull
 	case "空腹":
 		return EmptyStomach
 	case "早餐后":

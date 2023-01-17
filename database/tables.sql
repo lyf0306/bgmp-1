@@ -30,4 +30,42 @@ CREATE TABLE `bgs` (
 create index bg__user_id
     on bgs (user_id);
 
+create table files
+(
+    id            int auto_increment
+        primary key,
+    sid           bigint default 0 not null,
+    name          varchar(200)     null,
+    size          bigint default 0 not null,
+    link          varchar(250) default '' not null,
+    type          varchar(200)     null comment '文件类型',
+    created_at    timestamp        null,
+    updated_at    timestamp        null,
+    deleted_at    timestamp        null
+)
+    collate = utf8mb4_unicode_ci;
+
+create index files__sid__index
+    on files (sid);
+
+create table case_histories
+(
+    id            int auto_increment
+        primary key,
+    user_id       int not NULL DEFAULT 0,
+    gender        tinyint not NULL DEFAULT 0,
+    age           int default 0 not null,
+    height        float default 0 not null,
+    weight        float default 0 not null,
+    dm_type       tinyint  not NULL DEFAULT 0,
+    diagnosis     int not NULL DEFAULT 0,
+    note          text     null,
+    created_at    timestamp        null,
+    updated_at    timestamp        null,
+    deleted_at    timestamp        null
+)
+    collate = utf8mb4_unicode_ci;
+
+create index case__user__id__index
+    on case_history (user_id);
 

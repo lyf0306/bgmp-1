@@ -22,7 +22,7 @@ func (b Base) UpdateBg(c *gin.Context, req *UpdateBgRequest) *UpdateBgResponse {
 	if req.Value != 0 {
 		bg.Value = req.Value
 	}
-	if req.Type != model.MalBgType {
+	if req.Type != model.BgNull {
 		bg.Type = req.Type
 	}
 	err = bg.Save(config.DB)
