@@ -11,12 +11,14 @@ swagger:
 apibase: /bgmp
 fslocation: files
 db:
-  name: BG
-  addr: localhost:8123
+  name: bg
+  addr: localhost:3306
   username: root
-  password: 1234
+  password: tj4800
 gormlog: true
 encrypt:
   jwt_secret: Rtx8BPKOEF2mB6mGVKENIPWYQS3JOEYijxR42qRgq0iBb5
 appid: wx6ac91e169bfeb7da
 appSecret: 7ebf9731ea92c995a642034bc0d973e8
+segpath: C:\Users\y1\Documents\seg_rec_code\imgs
+segback: http://localhost:8998/predict?id=%s&num=%s

@@ -42,6 +42,7 @@ func Load(g *gin.Engine, mw ...gin.HandlerFunc) *gin.Engine {
 	f.Use(middleware.NonJsonLogging)
 	f.POST("/upload", middleware.JWT, file.UploadFile)
 	f.GET("/download", file.DownloadFile)
+	f.GET("/predict", file.SegRec)
 
 	return g
 }
