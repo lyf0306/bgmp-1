@@ -69,3 +69,15 @@ create table case_histories
 create index case__user__id__index
     on case_history (user_id);
 
+CREATE TABLE `diets` (
+                         `id` int NOT NULL AUTO_INCREMENT,
+                         `pic_id` bigint DEFAULT '0',
+                         `foods` text,
+                         `user_id` int DEFAULT '0',
+                         `created_at` timestamp NULL DEFAULT NULL,
+                         `updated_at` timestamp NULL DEFAULT NULL,
+                         `deleted_at` timestamp NULL DEFAULT NULL,
+                         PRIMARY KEY (`id`),
+                         KEY `diet__user_id` (`user_id`)
+)
+

@@ -33,3 +33,7 @@ func (f *File) Create(db *gorm.DB) error {
 func (f *File) Get(db *gorm.DB) error {
 	return db.Where(File_Sid, f.Sid).First(f).Error
 }
+
+func (f *File) Delete(db *gorm.DB) error {
+	return db.Where(File_Sid, f.Sid).Delete(f).Error
+}

@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/bgmp/handler"
 	"github.com/bgmp/handler/auth"
+	"github.com/bgmp/handler/diet"
 	"github.com/bgmp/handler/file"
 	"github.com/bgmp/handler/ping"
 	"github.com/bgmp/handler/user"
@@ -35,6 +36,7 @@ func Load(g *gin.Engine, mw ...gin.HandlerFunc) *gin.Engine {
 		api.Use(middleware.JWT)
 		{
 			api.Any("/user", user.DefaultHandler)
+			api.Any("/diet", diet.DefaultHandler)
 		}
 	}
 
@@ -42,7 +44,6 @@ func Load(g *gin.Engine, mw ...gin.HandlerFunc) *gin.Engine {
 	f.Use(middleware.NonJsonLogging)
 	f.POST("/upload", middleware.JWT, file.UploadFile)
 	f.GET("/download", file.DownloadFile)
-	f.GET("/predict", file.SegRec)
 
 	return g
 }

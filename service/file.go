@@ -28,3 +28,9 @@ func DownloadFile(link string) (content []byte, err error) {
 	path := filepath.Join(root, link)
 	return os.ReadFile(path)
 }
+
+func DeleteFile(link string) (err error) {
+	root := viper.GetString("fslocation")
+	path := filepath.Join(root, link)
+	return os.Remove(path)
+}
