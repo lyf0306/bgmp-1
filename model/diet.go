@@ -22,6 +22,7 @@ const (
 	Diet_Table  = "diets"
 	Diet_Foods  = "foods"
 	Diet_UserId = "user_id"
+	Diet_Time   = "created_at"
 )
 
 type DietField struct {
@@ -73,16 +74,44 @@ func (j Foods) Value() (driver.Value, error) {
 
 type DietView struct {
 	ID    uint   `json:"id"`
-	PicId Sid    `json:"picId"`
+	PicId string `json:"picId"`
 	Foods []Food `json:"foods"`
+	Time  int64  `json:"time"`
 }
 
 func FormatDietView(field *Diet) DietView {
-	//var foods Foods
-	//json.Unmarshal(field.Foods, &foods)
 	return DietView{
 		ID:    field.ID,
-		PicId: field.PicId,
+		PicId: field.PicId.String(),
 		Foods: field.Foods.FoodList,
+		Time:  field.CreatedAt.Unix(),
 	}
+}
+
+type DietSelectConditions struct {
+	Start Time `json:"start"`
+	End   Time `json:"end"`
+}
+
+func ListDiets(db *gorm.DB, where map[string]any, conditions *DietSelectConditions) []Diet {
+	var diets []Diet
+	sql := db.Table(Diet_Table).Where(where)
+
+	if conditions.Start.Time.Unix() > 0 {
+		sql = sql.Where(GtEq(Diet_Time, conditions.Start.Time))
+	}
+	if conditions.End.Time.Unix() > 0 {
+		sql = sql.Where(LtEq(Diet_Time, conditions.End.Time))
+	}
+	sql.Find(&diets)
+	return diets
+}
+
+func ListDietViews(db *gorm.DB, where map[string]any, conditions *DietSelectConditions) []DietView {
+	diets := []DietView{}
+	rows := ListDiets(db, where, conditions)
+	for i := range rows {
+		diets = append(diets, FormatDietView(&rows[i]))
+	}
+	return diets
 }
