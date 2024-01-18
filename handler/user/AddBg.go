@@ -11,7 +11,9 @@ import (
 
 func (b Base) AddBg(c *gin.Context, req *AddBgRequest) *AddBgResponse {
 	bg := model.Bg{
+		// 元数据
 		BgMeta: model.BgMeta{
+			// 从中间件中取到 id
 			UserId: middleware.GetUserId(c),
 		},
 		BgField: model.BgField{
@@ -27,16 +29,19 @@ func (b Base) AddBg(c *gin.Context, req *AddBgRequest) *AddBgResponse {
 		return nil
 	}
 	return &AddBgResponse{
+		// 自动会返回添加数据的ID
 		Id: bg.ID,
 	}
 }
 
+// DTO
 type AddBgRequest struct {
 	Time  model.Time   `json:"time"`
 	Value float64      `json:"value"`
 	Type  model.BgType `json:"type"`
 }
 
+// VO
 type AddBgResponse struct {
 	Id uint `json:"id"`
 }

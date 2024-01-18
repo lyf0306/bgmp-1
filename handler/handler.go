@@ -18,21 +18,28 @@ type Response struct {
 func Dispatch(c *gin.Context, base any) {
 	body := c.GetString("RequestBody")
 
+	// 通过反射取到这个方法
 	method := reflect.ValueOf(base).MethodByName(c.GetString("Action"))
 	if !method.IsValid() {
 		ReplyError(c, http.StatusNotFound, "request action does not exist")
 	} else {
+		// 获取该方法接收的参数类型
 		Type := method.Type()
 		ctx := reflect.ValueOf(c)
+		// 获取第二次参数 就是 requestbody 本应该接收的
 		param := Type.In(1).Elem()
+		// 将body解析为param
 		ptr, err := parse([]byte(body), param)
 		if err != nil {
 			ReplyError(c, http.StatusBadRequest, "failed to parse request body: "+err.Error())
 			return
 		}
 		log.Debugf("%#v", ptr.Elem())
+		// 调用函数 ctx != c 是创建的新的东西
 		rst := method.Call([]reflect.Value{ctx, ptr})[0]
+		// 请求未被终止
 		if !c.IsAborted() {
+			// 返回信息
 			c.JSON(http.StatusOK, Response{
 				RequestId: c.GetString("RequestId"),
 				Code:      http.StatusOK,

@@ -58,6 +58,10 @@ func GetSecret() string {
 	return viper.GetString("encrypt.jwt_secret")
 }
 
+func GetSingle() bool {
+	return viper.GetString("single") == "true"
+}
+
 func InitForTest() {
 	// init config
 	if err := LoadCfg(); err != nil {

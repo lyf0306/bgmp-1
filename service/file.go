@@ -16,6 +16,7 @@ func UploadFile(sid string, content []byte) (link string, err error) {
 		return
 	}
 	link = filepath.Join(dir1, dir2, sid)
+	// 写到磁盘上
 	err = os.WriteFile(filepath.Join(root, link), content, 0644)
 	if err != nil {
 		return

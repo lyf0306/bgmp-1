@@ -8,6 +8,7 @@ import (
 )
 
 const (
+	// 常量计数器 iota 下面的自动递增 1 类似枚举类
 	BgNull = iota
 	// 空腹
 	EmptyStomach
@@ -53,6 +54,7 @@ type BgMeta struct {
 	UserId uint `json:"user_id"`
 }
 
+// 继承了这两个结构体的元素
 type Bg struct {
 	BgMeta
 	BgField
@@ -113,6 +115,7 @@ type BgSelectConditions struct {
 func ListBgs(db *gorm.DB, where map[string]any, conditions *BgSelectConditions) []Bg {
 	var bgs []Bg
 	sql := db.Table(Bg_Table).Where(where)
+	// 条件拼接
 	if conditions.Start.Time.Unix() != 0 {
 		sql = sql.Where(GtEq(Bg_Time, conditions.Start.Time))
 	}
@@ -122,6 +125,7 @@ func ListBgs(db *gorm.DB, where map[string]any, conditions *BgSelectConditions) 
 	if conditions.Type != BgNull {
 		sql = sql.Where(Eq(Bg_Type, conditions.Type))
 	}
+	// 执行 sql 语句
 	sql.Find(&bgs)
 	return bgs
 }
@@ -130,9 +134,11 @@ func ListBgViews(db *gorm.DB, where map[string]any, conditions *BgSelectConditio
 	var bgs []BgView
 	rows := ListBgs(db, where, conditions)
 	for i := range rows {
+		// 筛除没有意义的数据
 		if rows[i].Type == BgNull {
 			continue
 		}
+		// 数据整形，调整好返回的格式
 		bgs = append(bgs, FormatBgView(&rows[i]))
 	}
 	return bgs
