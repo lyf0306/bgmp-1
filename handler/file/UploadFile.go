@@ -27,14 +27,15 @@ func UploadFile(c *gin.Context) {
 	}
 	// 取唯一ID
 	sid := service.NextId()
-	link, err := service.UploadFile(sid.String(), requestBody)
+	fileType := c.Request.Header.Get("Content-Type")
+
+	link, err := service.UploadFile(sid.String(), requestBody, fileType)
 	if err != nil {
 		log.Error(err)
 		handler.ReplyError(c, http.StatusInternalServerError, "保存文件失败")
 		return
 	}
 
-	fileType := c.Request.Header.Get("Content-Type")
 	file := model.File{
 		FileField: model.FileField{
 			Sid:  sid,

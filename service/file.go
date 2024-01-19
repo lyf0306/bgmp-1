@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 )
 
-func UploadFile(sid string, content []byte) (link string, err error) {
+func UploadFile(sid string, content []byte, fileType string) (link string, err error) {
 	root := viper.GetString("fslocation")
 	dir1 := sid[:2]
 	dir2 := sid[2:4]
@@ -16,6 +16,10 @@ func UploadFile(sid string, content []byte) (link string, err error) {
 		return
 	}
 	link = filepath.Join(dir1, dir2, sid)
+	if fileType != "text/plain" {
+		link += "." + fileType
+	}
+
 	// 写到磁盘上
 	err = os.WriteFile(filepath.Join(root, link), content, 0644)
 	if err != nil {
