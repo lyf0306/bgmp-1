@@ -7,6 +7,7 @@ import (
 	"github.com/bgmp/handler/file"
 	"github.com/bgmp/handler/ping"
 	"github.com/bgmp/handler/user"
+	"github.com/bgmp/handler/user_detail"
 	"github.com/bgmp/middleware"
 	"github.com/gin-contrib/gzip"
 	"github.com/gin-gonic/gin"
@@ -36,6 +37,7 @@ func Load(g *gin.Engine, mw ...gin.HandlerFunc) *gin.Engine {
 		api.Use(middleware.JWT)
 		{
 			api.Any("/user", user.DefaultHandler)
+			api.Any("/user_detail", user_detail.DefaultHandler)
 			api.Any("/diet", diet.DefaultHandler)
 		}
 	}

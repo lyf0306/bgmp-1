@@ -20,4 +20,5 @@ func main() {
 
 	log.Infof("Start to listening the incoming requests on http address: %s", addr)
 	log.Info(http.ListenAndServe(addr, g).Error())
+
 }

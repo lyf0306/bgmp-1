@@ -1,0 +1,25 @@
+addr: :8765
+log:
+  location: log/bgmp.log
+  maxSize: 10       # megabytes
+  maxBackups: 3
+  maxAge: 28        # days
+swagger:
+  title: Blood Glucose Mini Program API
+  version: 0.1
+  host: localhost:8766
+apibase: /bgmp
+fslocation: files
+db:
+  name: bgmp
+  addr: localhost:8123
+  username: root
+  password: 1234
+gormlog: true
+encrypt:
+  jwt_secret: Rtx8BPKOEF2mB6mGVKENIPWYQS3JOEYijxR42qRgq0iBb5
+appid: wx6ac91e169bfeb7da
+appSecret: 7ebf9731ea92c995a642034bc0d973e8
+segback: http://localhost:8998/predict?id=%s&num=%d
+depthback: http://localhost:8997/predict
+single: true # 当前是否接入其他服务
