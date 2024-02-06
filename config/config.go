@@ -62,6 +62,10 @@ func GetSingle() bool {
 	return viper.GetString("single") == "true"
 }
 
+func GetAlgorithmUrl() string {
+	return viper.GetString("algorithm.url")
+}
+
 func InitForTest() {
 	// init config
 	if err := LoadCfg(); err != nil {

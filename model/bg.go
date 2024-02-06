@@ -2,6 +2,7 @@ package model
 
 import (
 	"errors"
+
 	"gorm.io/gorm"
 	"strings"
 	"time"
@@ -141,6 +142,14 @@ func ListBgViews(db *gorm.DB, where map[string]any, conditions *BgSelectConditio
 		// 数据整形，调整好返回的格式
 		bgs = append(bgs, FormatBgView(&rows[i]))
 	}
+	return bgs
+}
+
+func GetBgBefore(db *gorm.DB, userId uint, time Time, number int) []Bg {
+	var bgs []Bg
+
+	_ = db.Table(Bg_Table).Limit(number).Where(LtEq(Bg_Time, time.Time)).Where(Eq(Bg_UserId, userId)).Order(Bg_Time + " desc").Find(&bgs).Error
+	//.
 	return bgs
 }
 

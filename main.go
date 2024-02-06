@@ -2,6 +2,7 @@ package main
 
 import (
 	"github.com/bgmp/config"
+	"github.com/bgmp/router"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
@@ -14,7 +15,7 @@ func main() {
 
 	// gin
 	g := gin.New()
-	Load(g, gin.LoggerWithWriter(log.StandardLogger().Out))
+	router.Load(g, gin.LoggerWithWriter(log.StandardLogger().Out))
 
 	addr := viper.GetString("addr")
 

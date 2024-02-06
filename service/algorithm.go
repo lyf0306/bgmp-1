@@ -1,0 +1,84 @@
+package service
+
+import (
+	"bytes"
+	"fmt"
+	"github.com/bgmp/config"
+	"github.com/bgmp/model"
+	log "github.com/sirupsen/logrus"
+	"io/ioutil"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const MG_L_TO_MMOL_L = 18.1818
+
+func BgPredict(bgs []model.Bg) []PredictResult {
+	length := 0
+
+	var str string
+	var temp_str string
+	for i, j := 0, len(bgs)-1; i < j; i, j = i+1, j-1 {
+		bgs[i], bgs[j] = bgs[j], bgs[i] //reverse the slice
+	}
+	for _, v := range bgs {
+		length += 1
+		temp_str = fmt.Sprintf("[\"%s\",%f],", v.Time.Format("2006-01-02 15:04:05"), v.Value*MG_L_TO_MMOL_L)
+		str += temp_str
+	}
+	if length < 96 {
+		length = 96 - length
+		for i := 0; i < length; i++ {
+			str += temp_str
+		}
+	}
+	str = str[:len(str)-1]
+	str = fmt.Sprintf("{\"seq\":[%s]}", str)
+	//fmt.Println(str)
+
+	url := config.GetAlgorithmUrl()
+	payload := []byte(str)
+
+	resp, err := http.Post(url, "text/plain", bytes.NewBuffer(payload))
+	if err != nil {
+		log.Error("Error:", err)
+		return nil
+	}
+	defer resp.Body.Close()
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		log.Error("Error reading response body:", err)
+		return nil
+	}
+
+	log.Info("Response Status:", resp.Status)
+	str = string(body)
+	//fmt.Println(str)
+	str = str[12 : len(str)-2]
+	dataArray := strings.Split(str, `],[`)
+	dataArray[0] = dataArray[0][1:len(dataArray[0])]
+	dataArray[len(dataArray)-1] = dataArray[len(dataArray)-1][0 : len(dataArray[len(dataArray)-1])-1]
+	result := make([]PredictResult, len(dataArray))
+	for i, v := range dataArray {
+		arr := strings.Split(v, `,`)
+		temp := arr[0][1 : len(arr[0])-1]
+		stamp, _ := time.ParseInLocation("2006-01-02 15:04:05", temp, time.Local)
+		result[i].Time = stamp.Unix()
+
+		if f, err := strconv.ParseFloat(arr[1], 64); err != nil {
+			log.Error("Error:", err)
+			return nil
+		} else {
+			result[i].Value = f
+		}
+	}
+	return result
+}
+
+type PredictResult struct {
+	Time  int64   `json:"time"`
+	Value float64 `json:"value"`
+}
