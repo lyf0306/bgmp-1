@@ -1,6 +1,8 @@
 package service
 
 import (
+	"fmt"
+	log "github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
 	"os"
 	"path/filepath"
@@ -16,9 +18,21 @@ func UploadFile(sid string, content []byte, fileType string) (link string, err e
 		return
 	}
 	link = filepath.Join(dir1, dir2, sid)
-	if fileType != "text/plain" {
-		link += "." + fileType
+	//if fileType != "text/plain" {
+	//	link += "." + fileType
+	//}
+	if fileType == "image/png" {
+		link += ".png"
+	} else if fileType == "image/jpeg" {
+		link += ".jpg"
+	} else if fileType == "text/xml" {
+		link += ".xml"
+	} else if fileType == "text/plain" {
+		link += ".txt"
+	} else if fileType == "text/html" {
+		link += ".html"
 	}
+	log.Info(fmt.Sprintf("upload file type is %s", fileType))
 
 	// 写到磁盘上
 	err = os.WriteFile(filepath.Join(root, link), content, 0644)

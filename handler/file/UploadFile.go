@@ -27,7 +27,7 @@ func UploadFile(c *gin.Context) {
 	}
 	// 取唯一ID
 	sid := service.NextId()
-	fileType := c.Request.Header.Get("Content-Type")
+	fileType := c.GetHeader("Content-Type")
 
 	link, err := service.UploadFile(sid.String(), requestBody, fileType)
 	if err != nil {

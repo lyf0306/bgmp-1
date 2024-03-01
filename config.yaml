@@ -21,7 +21,7 @@ encrypt:
 appid: wx6ac91e169bfeb7da
 appSecret: 7ebf9731ea92c995a642034bc0d973e8
 segback: http://localhost:8998/predict?id=%s&num=%d
-depthback: http://localhost:8997/predict
+depthback: http://10.91.11.250:8997/predict
 algorithm:
   url: "http://10.91.11.250:8989/predict"
 single: true # 当前是否接入其他服务
