@@ -18,8 +18,8 @@ db:
 gormlog: true
 encrypt:
   jwt_secret: Rtx8BPKOEF2mB6mGVKENIPWYQS3JOEYijxR42qRgq0iBb5
-appid: wx6ac91e169bfeb7da
-appSecret: 7ebf9731ea92c995a642034bc0d973e8
+appid: wx7528e1f033ba9241
+appSecret: 607459f73c42f2d2c59bc1aefaa41e3b
 segback: http://localhost:8998/predict?id=%s&num=%d
 depthback: http://localhost:8997/predict
 algorithm:

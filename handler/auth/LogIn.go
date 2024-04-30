@@ -16,7 +16,7 @@ func (b Base) LogIn(c *gin.Context, req *LogInRequest) *LogInResponse {
 	user, err := model.GetUserByOpenId(openid)
 	if err != nil {
 		user = &model.User{
-			Username: "新用户_" + openid[:4],
+			Username: "新用户_" + openid[len(openid)-4:],
 			Avatar:   "https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0",
 			OpenId:   openid,
 			Role:     req.Role,

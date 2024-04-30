@@ -2,6 +2,8 @@ package model
 
 import (
 	"errors"
+	"github.com/bgmp/config"
+	log "github.com/sirupsen/logrus"
 
 	"gorm.io/gorm"
 	"strings"
@@ -222,4 +224,19 @@ func FormatBgType(t BgType) string {
 	}
 
 	return ""
+}
+
+func SaveBgsFromFile(bf []*Bg) error {
+	// 开启事务
+	tx := config.DB.Begin()
+	for _, bg := range bf {
+		err := bg.Create(tx)
+		if err != nil {
+			tx.Rollback()
+			log.Error(err)
+			return err
+		}
+	}
+	tx.Commit()
+	return nil
 }

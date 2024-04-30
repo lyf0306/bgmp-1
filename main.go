@@ -16,11 +16,12 @@ import (
 )
 
 func main() {
-	// init
+
 	config.Init()
 
 	// gin
 	g := gin.New()
+
 	router.Load(g, gin.LoggerWithWriter(log.StandardLogger().Out))
 
 	addr := viper.GetString("addr")

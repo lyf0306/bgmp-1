@@ -59,6 +59,7 @@ func (b Base) Nutrition(c *gin.Context, req *NutritionRequest) *NutritionRespons
 	defer resp.Body.Close()
 
 	if resp.StatusCode != 200 {
+		log.Error("resp error is ", resp)
 		handler.Errorf(c, "failed to lap depth")
 		return nil
 	}

@@ -20,7 +20,7 @@ encrypt:
   jwt_secret: Rtx8BPKOEF2mB6mGVKENIPWYQS3JOEYijxR42qRgq0iBb5
 appid: wx6ac91e169bfeb7da
 appSecret: 7ebf9731ea92c995a642034bc0d973e8
-segback: http://localhost:8998/predict?id=%s&num=%d
+segback: http://10.91.11.250:8998/predict?id=%s&num=%d
 depthback: http://10.91.11.250:8997/predict
 algorithm:
   url: "http://10.91.11.250:8989/predict"

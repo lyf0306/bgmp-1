@@ -19,15 +19,17 @@ type Diet struct {
 }
 
 const (
-	Diet_Table  = "diets"
-	Diet_Foods  = "foods"
-	Diet_UserId = "user_id"
-	Diet_Time   = "created_at"
+	Diet_Table    = "diets"
+	Diet_Foods    = "foods"
+	Diet_UserId   = "user_id"
+	Diet_Time     = "created_at"
+	Diet_Eat_Time = "eat_at"
 )
 
 type DietField struct {
-	PicId Sid   `json:"picId"`
-	Foods Foods `json:"foods"`
+	PicId   Sid    `json:"picId"`
+	Foods   Foods  `json:"foods"`
+	Comment string `json:"comment"`
 }
 
 func (d *Diet) Create(db *gorm.DB) error {
@@ -73,18 +75,20 @@ func (j Foods) Value() (driver.Value, error) {
 }
 
 type DietView struct {
-	ID    uint   `json:"id"`
-	PicId string `json:"picId"`
-	Foods []Food `json:"foods"`
-	Time  int64  `json:"time"`
+	ID      uint   `json:"id"`
+	PicId   string `json:"picId"`
+	Foods   []Food `json:"foods"`
+	Time    int64  `json:"time"`
+	Comment string `json:"comment"`
 }
 
 func FormatDietView(field *Diet) DietView {
 	return DietView{
-		ID:    field.ID,
-		PicId: field.PicId.String(),
-		Foods: field.Foods.FoodList,
-		Time:  field.CreatedAt.Unix(),
+		ID:      field.ID,
+		PicId:   field.PicId.String(),
+		Foods:   field.Foods.FoodList,
+		Time:    field.CreatedAt.Unix(),
+		Comment: field.Comment,
 	}
 }
 

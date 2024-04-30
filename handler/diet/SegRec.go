@@ -36,6 +36,7 @@ func (b Base) SegRec(c *gin.Context, req *SegRecRequest) *SegRecResponse {
 
 	if resp.StatusCode != 200 {
 		handler.Errorf(c, "failed to seg rec")
+		log.Error("resp error is ", resp)
 		return nil
 	}
 
