@@ -151,7 +151,7 @@ func GetBgBefore(db *gorm.DB, userId uint, time Time, number int) []Bg {
 	var bgs []Bg
 
 	_ = db.Table(Bg_Table).Limit(number).Where(LtEq(Bg_Time, time.Time)).Where(Eq(Bg_UserId, userId)).Order(Bg_Time + " desc").Find(&bgs).Error
-	//.
+
 	return bgs
 }
 
@@ -230,6 +230,7 @@ func SaveBgsFromFile(bf []*Bg) error {
 	// 开启事务
 	tx := config.DB.Begin()
 	for _, bg := range bf {
+		log.Info("保存数据", *bg)
 		err := bg.Create(tx)
 		if err != nil {
 			tx.Rollback()

@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	Patient = 1
-	Doctor
+	Patient = 0
+	Doctor  = 1
 )
 
 type User struct {
@@ -19,6 +19,12 @@ type User struct {
 	Avatar   string `json:"avatar"`
 	OpenId   string `json:"openId"`
 	Role     int    `json:"role"`
+}
+
+type UserVO struct {
+	ID       uint   `json:"id"`
+	Username string `json:"username"`
+	Avatar   string `json:"avatar"`
 }
 
 func (u *User) Create() error {
@@ -33,6 +39,18 @@ func (u *User) Save(db *gorm.DB) error {
 	return db.Save(u).Error
 }
 
+func (u *User) IsDoctor() bool {
+	return u.Role == Doctor
+}
+
+func (u *User) GetUserVO() *UserVO {
+	return &UserVO{
+		ID:       u.ID,
+		Username: u.Username,
+		Avatar:   u.Avatar,
+	}
+}
+
 func GetUserByOpenId(openid string) (user *User, err error) {
 	log.Info("openid " + openid)
 	var users []User
@@ -44,4 +62,13 @@ func GetUserByOpenId(openid string) (user *User, err error) {
 	}
 	user = &users[0]
 	return
+}
+
+func GetUserByRole(db *gorm.DB, role int) ([]User, error) {
+	var users []User
+	err := db.Where(Eq("role", role)).Find(&users).Error
+	if err != nil {
+		return nil, err
+	}
+	return users, nil
 }

@@ -3,7 +3,6 @@ package user
 import (
 	"github.com/bgmp/config"
 	"github.com/bgmp/handler"
-	"github.com/bgmp/handler/file"
 	"github.com/bgmp/middleware"
 	"github.com/bgmp/model"
 	"github.com/bgmp/service"
@@ -54,27 +53,27 @@ type ColsRequest struct {
 	Sid string `json:"sid"`
 }
 
-func (b Base) LoadData(c *gin.Context, req *FileDataRequest) string {
+func (b Base) LoadData(c *gin.Context, req *FileDataRequest) *string {
 	i := req.Sid
 	sid, err := model.ParseSid(i)
 	if err != nil || sid == 0 {
 		handler.ReplyError(c, http.StatusBadRequest, "arg[Sid] is invalid")
-		return "false"
+		return nil
 	}
 	f := &model.File{}
 	f.Sid = sid
 	err = f.Get(config.DB)
 	if err != nil {
 		handler.ReplyError(c, http.StatusBadRequest, "file is not found")
-		return "false"
+		c.Abort()
+		return nil
 	}
 	excel, err := service.OpenExcel(f.Link)
 	if err != nil {
 		log.Error(err)
 		handler.ReplyError(c, http.StatusInternalServerError, "failed to download file")
-		return "false"
+		return nil
 	}
-	defer excel.Close()
 
 	sheet := excel.GetSheetList()[0]
 
@@ -83,6 +82,8 @@ func (b Base) LoadData(c *gin.Context, req *FileDataRequest) string {
 	times := make([]string, 0)
 	values := make([]string, 0)
 	cols, err := excel.Cols(sheet)
+	_ = excel.Close()
+
 	for cols.Next() {
 		col, _ := cols.Rows()
 		if col[0] == t {
@@ -96,14 +97,24 @@ func (b Base) LoadData(c *gin.Context, req *FileDataRequest) string {
 
 	bgs := make([]*model.Bg, 0)
 	length := len(times)
+	lengthV := len(values)
+	if lengthV < length {
+		length = lengthV
+	}
+
 	for index := 0; index < length; index++ {
+		if values[index] == "" {
+			continue
+		}
 		v, err := strconv.ParseFloat(values[index], 64)
 		if err != nil {
+			log.Errorf("解析 %s 为浮点型失败", values[index])
 			continue
 		}
 
 		actualTime, err := time.ParseInLocation(`2006/01/02 15:04:05`, times[index]+":00", time.Local)
 		if err != nil {
+			log.Errorf("解析 %s 为时间格式失败", times[index])
 			continue
 		}
 		bgs = append(bgs, &model.Bg{
@@ -123,15 +134,11 @@ func (b Base) LoadData(c *gin.Context, req *FileDataRequest) string {
 	err = model.SaveBgsFromFile(bgs)
 	if err != nil {
 		handler.ReplyError(c, http.StatusInternalServerError, "failed to save file")
-		return "false"
+		return nil
 	}
 
-	err = file.DeleteFile(sid)
-	if err != nil {
-		handler.ReplyError(c, http.StatusInternalServerError, "failed to delete file")
-		return "false"
-	}
-	return "success"
+	res := "success"
+	return &res
 }
 
 type FileDataRequest struct {

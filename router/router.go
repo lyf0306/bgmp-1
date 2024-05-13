@@ -5,6 +5,7 @@ import (
 	"github.com/bgmp/handler/algorithm"
 	"github.com/bgmp/handler/auth"
 	"github.com/bgmp/handler/diet"
+	"github.com/bgmp/handler/doctor"
 	"github.com/bgmp/handler/file"
 	"github.com/bgmp/handler/ping"
 	"github.com/bgmp/handler/user"
@@ -41,6 +42,7 @@ func Load(g *gin.Engine, mw ...gin.HandlerFunc) *gin.Engine {
 			api.Any("/user_detail", user_detail.DefaultHandler)
 			api.Any("/diet", diet.DefaultHandler)
 			api.Any("/algorithm", algorithm.DefaultHandler)
+			api.Any("/doctor", middleware.DoctorAuth, doctor.DefaultHandler)
 		}
 	}
 

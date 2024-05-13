@@ -5,6 +5,7 @@ import (
 	"github.com/bgmp/handler"
 	"github.com/bgmp/middleware"
 	"github.com/bgmp/model"
+	"github.com/bgmp/service"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
 )
@@ -28,6 +29,7 @@ func (b Base) AddBg(c *gin.Context, req *AddBgRequest) *AddBgResponse {
 		log.Error(err)
 		return nil
 	}
+	go service.TrySavePredict(middleware.GetUserId(c), req.Time)
 	return &AddBgResponse{
 		// 自动会返回添加数据的ID
 		Id: bg.ID,
