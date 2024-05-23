@@ -28,6 +28,7 @@ func TrySavePredict(userId uint, t model.Time) {
 		Value:     result[0].Value,
 		PredictAt: time.Unix(result[0].Time, 0),
 	}
+	predict.Value /= MG_L_TO_MMOL_L
 	err := predict.Create(config.DB)
 	if err != nil {
 		log.Error(err.Error())

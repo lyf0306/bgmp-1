@@ -5,6 +5,7 @@ import (
 )
 
 type UserDetail struct {
+	UserId                             uint    `json:"user_id" gorm:"primary_key"`
 	PatientNumber                      string  `json:"patient_number"`
 	Gender                             int8    `json:"gender"`
 	Age                                int8    `json:"age"`
@@ -53,9 +54,13 @@ func (u *UserDetail) Save(db *gorm.DB) error {
 }
 
 func (u *UserDetail) Update(db *gorm.DB) error {
-	return db.Model(u).Where("patient_number = ?", u.PatientNumber).Save(u).Error
+	return db.Model(u).Where(Eq("user_id", u.UserId)).Save(u).Error
 }
 
 func (u *UserDetail) GetByNumber(db *gorm.DB) error {
 	return db.First(u, "patient_number = ?", u.PatientNumber).Error
+}
+
+func (u *UserDetail) GetByUserId(db *gorm.DB) error {
+	return db.Where(Eq("user_id", u.UserId)).First(u).Error
 }

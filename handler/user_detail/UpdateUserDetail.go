@@ -3,21 +3,26 @@ package user_detail
 import (
 	"github.com/bgmp/config"
 	"github.com/bgmp/handler"
+	"github.com/bgmp/middleware"
 	"github.com/bgmp/model"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
 )
 
 func (b Base) UpdateUserDetail(c *gin.Context, req *model.UserDetail) *UpdateUserDetailResponse {
-	detail := &model.UserDetail{}
-	detail.PatientNumber = req.PatientNumber
+	detail := &model.UserDetail{UserId: middleware.GetUserId(c)}
+
 	// 查找出来
-	err := detail.GetByNumber(config.DB)
+	err := detail.GetByUserId(config.DB)
 	if err != nil {
 		handler.Errorf(c, "记录不存在")
 		return nil
 	}
+
 	// 按照传过来的条件进行修改
+	if req.PatientNumber != "" {
+		detail.PatientNumber = req.PatientNumber
+	}
 	if req.Weight != 0 {
 		detail.Weight = req.Weight
 	}

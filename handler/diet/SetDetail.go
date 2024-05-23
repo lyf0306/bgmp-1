@@ -17,6 +17,8 @@ func (b Base) SetDetail(c *gin.Context, req *NutritionDetailRequest) *NutritionD
 	}
 	diet.Comment = req.Comment
 	diet.CreatedAt = req.EatAt.Time
+	diet.SetType(req.Type)
+
 	err = diet.Save(config.DB)
 
 	if err != nil {
@@ -34,6 +36,7 @@ type NutritionDetailRequest struct {
 	DietId  uint       `json:"dietId"`
 	Comment string     `json:"comment"`
 	EatAt   model.Time `json:"eatAt"`
+	Type    string     `json:"type"`
 }
 
 type NutritionDetailResponse struct {

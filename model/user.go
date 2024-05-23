@@ -28,7 +28,12 @@ type UserVO struct {
 }
 
 func (u *User) Create() error {
-	return config.DB.Create(u).Error
+	err := config.DB.Create(u).Error
+	if err != nil {
+		return err
+	}
+	detail := UserDetail{UserId: u.ID}
+	return detail.Create(config.DB)
 }
 
 func (u *User) Get(db *gorm.DB) error {
