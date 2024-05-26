@@ -77,3 +77,12 @@ func GetUserByRole(db *gorm.DB, role int) ([]User, error) {
 	}
 	return users, nil
 }
+
+func GetUserIds(db *gorm.DB) ([]uint, error) {
+	var ids []uint
+	err := db.Table("users").Select("id").Find(&ids).Error
+	if err != nil {
+		return nil, err
+	}
+	return ids, nil
+}

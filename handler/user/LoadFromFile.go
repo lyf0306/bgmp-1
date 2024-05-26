@@ -112,6 +112,10 @@ func (b Base) LoadData(c *gin.Context, req *FileDataRequest) *string {
 			continue
 		}
 
+		if v > 50 {
+			v /= service.MG_L_TO_MMOL_L
+		}
+
 		actualTime, err := time.ParseInLocation(`2006/01/02 15:04:05`, times[index]+":00", time.Local)
 		if err != nil {
 			log.Errorf("解析 %s 为时间格式失败", times[index])

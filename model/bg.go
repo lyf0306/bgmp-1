@@ -2,6 +2,7 @@ package model
 
 import (
 	"errors"
+	"fmt"
 	"github.com/bgmp/config"
 	log "github.com/sirupsen/logrus"
 
@@ -240,4 +241,26 @@ func SaveBgsFromFile(bf []*Bg) error {
 	}
 	tx.Commit()
 	return nil
+}
+
+type TimeForm struct {
+	Year  uint `json:"year"`
+	Month uint `json:"month"`
+}
+
+func GetFilters(db *gorm.DB, year uint, month uint, userId uint) ([]int, error) {
+	var filters []int
+	var sql string
+	if year == 0 {
+		sql = fmt.Sprintf(`select distinct year(time) from bgs where user_id = %d`, userId)
+	} else if month == 0 {
+		sql = fmt.Sprintf(`select distinct month(time) from bgs where user_id = %d and year(time) = %d`, userId, year)
+	} else {
+		sql = fmt.Sprintf(`select distinct day(time) from bgs where user_id = %d and year(time) = %d and month(time) = %d`, userId, year, month)
+	}
+	err := db.Raw(sql).Scan(&filters).Error
+	if err != nil {
+		return nil, err
+	}
+	return filters, nil
 }
