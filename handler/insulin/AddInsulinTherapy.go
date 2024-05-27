@@ -24,6 +24,7 @@ func (b Base) AddInsulinTherapy(c *gin.Context, req *AddInsulinTherapyRequest) *
 type AddInsulinTherapyRequest struct {
 	PatientId      uint       `json:"patient_id"`
 	SaveTime       model.Time `json:"save_time"`
+	Tdi            float32    `json:"tdi"`
 	BasalTdi       float32    `json:"basal_tdi"`
 	BolusTdi       float32    `json:"bolus_tdi"`
 	BasalInject    float32    `json:"basal_inject"`
@@ -34,6 +35,7 @@ type AddInsulinTherapyRequest struct {
 	Pump_16_20     float32    `json:"pump_16_20"`
 	Pump_20_24     float32    `json:"pump_20_24"`
 	BreakfastBolus float32    `json:"breakfast_bolus"`
+	LunchBolus     float32    `json:"lunch_bolus"`
 	DinnerBolus    float32    `json:"dinner_bolus"`
 	BedtimeBasal   float32    `json:"bedtime_basal"`
 }
@@ -42,6 +44,7 @@ func (req *AddInsulinTherapyRequest) ToTherapy() *model.InsulinTherapy {
 	return &model.InsulinTherapy{
 		UserId:         req.PatientId,
 		SaveTime:       req.SaveTime.Time,
+		Tdi:            req.Tdi,
 		BasalTdi:       req.BasalTdi,
 		BolusTdi:       req.BolusTdi,
 		BasalInject:    req.BasalInject,
@@ -52,6 +55,7 @@ func (req *AddInsulinTherapyRequest) ToTherapy() *model.InsulinTherapy {
 		Pump_16_20:     req.Pump_16_20,
 		Pump_20_24:     req.Pump_20_24,
 		BreakfastBolus: req.BreakfastBolus,
+		LunchBolus:     req.LunchBolus,
 		DinnerBolus:    req.DinnerBolus,
 		BedtimeBasal:   req.BedtimeBasal,
 	}

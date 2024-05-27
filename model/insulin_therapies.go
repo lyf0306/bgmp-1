@@ -9,6 +9,7 @@ type InsulinTherapy struct {
 	gorm.Model
 	UserId         uint      `json:"user_id"`
 	SaveTime       time.Time `json:"save_time"`
+	Tdi            float32   `json:"tdi"`
 	BasalTdi       float32   `json:"basal_tdi"`
 	BolusTdi       float32   `json:"bolus_tdi"`
 	BasalInject    float32   `json:"basal_inject"`
@@ -19,6 +20,7 @@ type InsulinTherapy struct {
 	Pump_16_20     float32   `json:"pump_16_20"`
 	Pump_20_24     float32   `json:"pump_20_24"`
 	BreakfastBolus float32   `json:"breakfast_bolus"`
+	LunchBolus     float32   `json:"lunch_bolus"`
 	DinnerBolus    float32   `json:"dinner_bolus"`
 	BedtimeBasal   float32   `json:"bedtime_basal"`
 }
