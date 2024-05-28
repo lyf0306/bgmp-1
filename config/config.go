@@ -66,6 +66,10 @@ func GetAlgorithmUrl() string {
 	return viper.GetString("algorithm.url")
 }
 
+func GetSportPredictUrl() string {
+	return viper.GetString("algorithm.sportpredict")
+}
+
 func InitForTest() {
 	// init config
 	if err := LoadCfg(); err != nil {

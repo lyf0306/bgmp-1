@@ -22,6 +22,8 @@ appid: wx7528e1f033ba9241
 appSecret: 607459f73c42f2d2c59bc1aefaa41e3b
 segback: http://localhost:8998/predict?id=%s&num=%d
 depthback: http://localhost:8997/predict
+sportpredictback: http://localhost:3030/predict
 algorithm:
   url: "http://localhost:8989/predict"
+  sportpredict: http://localhost:3030/predict
 single: true # 当前是否接入其他服务

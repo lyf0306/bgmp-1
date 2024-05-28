@@ -16,11 +16,13 @@ func TestGetBgs(t *testing.T) {
 	//}
 	//t.Log(len(bgs))
 	//t.Log(bgs)
-	ids, err := model.GetUserIds(config.DB)
-	if err == nil {
-		for _, id := range ids {
-			TrySavePredict(id, model.Time{Time: time.Now()})
-			log.Infof("更新 %d 信息", id)
-		}
-	}
+	//ids, err := model.GetUserIds(config.DB)
+	//if err == nil {
+	//	for _, id := range ids {
+	var id uint
+	id = 6
+	TrySavePredict(id, model.Time{Time: time.Unix(1716653700, 0)})
+	log.Infof("更新 %d 信息", id)
+	//}
+	//}
 }

@@ -106,6 +106,10 @@ func TrySavePredict(userId uint, t model.Time) {
 	//	tmpTime = tmp2
 	//}
 	result := BgPredict(bgs)
+	if result == nil {
+		log.Error("获取预测结果失败")
+		return
+	}
 	predict := model.PredictData{
 		UserId:    userId,
 		Value:     result[0].Value,

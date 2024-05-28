@@ -1,0 +1,47 @@
+package sport
+
+import (
+	"github.com/bgmp/config"
+	"github.com/bgmp/handler"
+	"github.com/bgmp/middleware"
+	"github.com/bgmp/model"
+	"github.com/bgmp/service"
+	"github.com/gin-gonic/gin"
+	"strconv"
+	"time"
+)
+
+func (b Base) GetEnergy(c *gin.Context, req *GetEnergyRequest) *GetEnergyResponse {
+	err, resp := service.SportPredict(req.HeartRate)
+	if err != nil {
+		handler.Errorf(c, err.Error())
+		return nil
+	}
+
+	go func(heartRate []int) {
+		heart := model.Heart{
+			UserId:   middleware.GetUserId(c),
+			Heart:    heartRate[len(heartRate)-1],
+			TimeDate: time.Now(),
+		}
+		_ = heart.Create(config.DB)
+	}(req.HeartRate)
+
+	f, err := strconv.ParseFloat(resp.Energy, 64)
+	if err != nil {
+		handler.Errorf(c, err.Error())
+		return nil
+	}
+
+	return &GetEnergyResponse{
+		Energy: f,
+	}
+}
+
+type GetEnergyRequest struct {
+	HeartRate []int `json:"heart_rate"`
+}
+
+type GetEnergyResponse struct {
+	Energy float64 `json:"energy"`
+}
