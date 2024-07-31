@@ -24,11 +24,12 @@ func DoctorAuth(c *gin.Context) {
 		return
 	}
 
-	if !user.IsDoctor() {
-		handler.Errorf(c, "you are not a doctor")
-		c.Abort()
-		return
-	}
+	// TODO 暂时注释掉
+	//if !user.IsDoctor() {
+	//	handler.Errorf(c, "you are not a doctor")
+	//	c.Abort()
+	//	return
+	//}
 
 	c.Set("Doctor", user)
 }

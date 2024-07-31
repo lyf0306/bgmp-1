@@ -10,8 +10,8 @@ import (
 )
 
 func (b Base) UpdateUserDetail(c *gin.Context, req *model.UserDetail) *UpdateUserDetailResponse {
-	detail := &model.UserDetail{UserId: middleware.GetUserId(c)}
-
+	detail := &model.UserDetail{}
+	detail.UserId = middleware.GetUserId(c)
 	// 查找出来
 	err := detail.GetByUserId(config.DB)
 	if err != nil {

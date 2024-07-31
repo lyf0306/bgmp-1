@@ -32,7 +32,8 @@ func (u *User) Create() error {
 	if err != nil {
 		return err
 	}
-	detail := UserDetail{UserId: u.ID}
+	detail := UserDetail{}
+	detail.UserId = u.ID
 	return detail.Create(config.DB)
 }
 

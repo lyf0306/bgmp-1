@@ -16,7 +16,8 @@ func (b Base) GetUserInfo(c *gin.Context, req *GetUserInfoRequest) *GetUserInfoR
 		handler.Errorf(c, "用户不存在")
 		return nil
 	}
-	detail := model.UserDetail{UserId: u.ID}
+	detail := model.UserDetail{}
+	detail.UserId = u.ID
 	err = detail.GetByUserId(config.DB)
 	if err != nil {
 		handler.Errorf(c, err.Error())
@@ -35,6 +36,5 @@ type GetUserInfoRequest struct {
 type GetUserInfoResponse struct {
 	Username string `json:"username"`
 	Avatar   string `json:"avatar"`
-	//UserDetail model.UserDetail `json:"user_detail"`
 	model.UserDetail
 }
