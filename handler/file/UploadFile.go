@@ -20,6 +20,11 @@ func UploadFile(c *gin.Context) {
 
 	// 二进制文件读取下来
 	requestBody, err := io.ReadAll(c.Request.Body)
+	if len(requestBody) <= 0 {
+		handler.ReplyError(c, http.StatusBadRequest, "请勿传入空文件！")
+		return
+	}
+
 	if err != nil {
 		log.Error("failed to read request body file")
 		handler.ReplyError(c, http.StatusInternalServerError, "failed to read request body")

@@ -77,8 +77,8 @@ func (b Base) Nutrition(c *gin.Context, req *NutritionRequest) *NutritionRespons
 	}
 
 	diet.Foods.FoodList = rsp.Results
-	diet.Save(config.DB)
-	file.DeleteFile(sid)
+	_ = diet.Save(config.DB)
+	_ = file.DeleteFile(sid)
 
 	return &NutritionResponse{
 		DepthBackResp: rsp,

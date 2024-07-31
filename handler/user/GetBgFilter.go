@@ -6,10 +6,15 @@ import (
 	"github.com/bgmp/middleware"
 	"github.com/bgmp/model"
 	"github.com/gin-gonic/gin"
+	"net/http"
 	"sort"
 )
 
 func (b Base) GetBgFilter(c *gin.Context, req *GetBgFilterRequest) *GetBgFilterResponse {
+	if req.Month > 12 {
+		handler.ReplyError(c, http.StatusBadRequest, "invalid month")
+		return nil
+	}
 	filters, err := model.GetFilters(config.DB, req.Year, req.Month, middleware.GetUserId(c))
 	if err != nil {
 		handler.Errorf(c, err.Error())

@@ -12,8 +12,17 @@ func (b Base) AddInsulinTherapy(c *gin.Context, req *AddInsulinTherapyRequest) *
 		handler.Errorf(c, "请设置病人ID")
 		return nil
 	}
+
+	user := model.User{}
+	user.ID = req.PatientId
+	err := user.Get(config.DB)
+	if err != nil {
+		handler.Errorf(c, "no such patient")
+		return nil
+	}
+
 	therapy := req.ToTherapy()
-	err := therapy.Save(config.DB)
+	err = therapy.Save(config.DB)
 	if err != nil {
 		handler.Errorf(c, err.Error())
 		return nil

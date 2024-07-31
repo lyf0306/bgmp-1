@@ -32,7 +32,7 @@ func (b Base) SelectCols(c *gin.Context, req *ColsRequest) []string {
 	excel, err := service.OpenExcel(f.Link)
 	if err != nil {
 		log.Error(err)
-		handler.ReplyError(c, http.StatusInternalServerError, "failed to download file")
+		handler.ReplyError(c, http.StatusInternalServerError, "failed to open file")
 		c.Abort()
 		return nil
 	}
@@ -71,7 +71,7 @@ func (b Base) LoadData(c *gin.Context, req *FileDataRequest) *string {
 	excel, err := service.OpenExcel(f.Link)
 	if err != nil {
 		log.Error(err)
-		handler.ReplyError(c, http.StatusInternalServerError, "failed to download file")
+		handler.ReplyError(c, http.StatusInternalServerError, "failed to open file")
 		return nil
 	}
 
@@ -100,6 +100,11 @@ func (b Base) LoadData(c *gin.Context, req *FileDataRequest) *string {
 	lengthV := len(values)
 	if lengthV < length {
 		length = lengthV
+	}
+
+	if length <= 0 {
+		handler.ReplyError(c, http.StatusBadRequest, "错误的列号!")
+		return nil
 	}
 
 	for index := 0; index < length; index++ {

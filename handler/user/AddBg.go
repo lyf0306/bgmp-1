@@ -7,9 +7,15 @@ import (
 	"github.com/bgmp/model"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
+	"net/http"
 )
 
 func (b Base) AddBg(c *gin.Context, req *AddBgRequest) *AddBgResponse {
+	if req.Type == model.BgNull || req.Value == 0 {
+		handler.ReplyError(c, http.StatusBadRequest, "请正确传入参数！")
+		return nil
+	}
+
 	bg := model.Bg{
 		// 元数据
 		BgMeta: model.BgMeta{

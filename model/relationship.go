@@ -1,6 +1,9 @@
 package model
 
-import "gorm.io/gorm"
+import (
+	"errors"
+	"gorm.io/gorm"
+)
 
 const Relation_Table = "relationships"
 
@@ -30,16 +33,28 @@ func (t *TherapeuticRelationship) Get(db *gorm.DB) error {
 
 func (t *TherapeuticRelationship) Add(db *gorm.DB) error {
 	doctor := t.Doctor
+	tx := db.Begin()
 	for _, patient := range t.Patients {
+		user := User{}
+		user.ID = patient
+
+		err := user.Get(tx)
+		if err != nil {
+			tx.Rollback()
+			return errors.New("no such patient")
+		}
+
 		relationship := &Relationship{
 			Doctor:  doctor,
 			Patient: patient,
 		}
-		err := db.Create(relationship).Error
+		err = tx.Create(relationship).Error
 		if err != nil {
+			tx.Rollback()
 			return err
 		}
 	}
+	tx.Commit()
 	return nil
 }
 

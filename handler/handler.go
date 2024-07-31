@@ -55,6 +55,7 @@ func ReplyError(c *gin.Context, code int, msg string) {
 		Code:      code,
 		Message:   msg,
 	})
+	c.Abort()
 }
 
 func ReplyString(c *gin.Context, code int, msg string) {
