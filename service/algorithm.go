@@ -2,6 +2,7 @@ package service
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"github.com/bgmp/config"
 	"github.com/bgmp/model"
@@ -81,4 +82,55 @@ func BgPredict(bgs []model.Bg) []PredictResult {
 type PredictResult struct {
 	Time  int64   `json:"time"`
 	Value float64 `json:"value"`
+}
+
+func Prescription(bgs []model.Bg) (*PrescriptionResult, error) {
+	length := 0
+
+	// 补充到96个并整理合适
+	var str string
+	var temp_str string
+	for i, j := 0, len(bgs)-1; i < j; i, j = i+1, j-1 {
+		bgs[i], bgs[j] = bgs[j], bgs[i] //reverse the slice
+	}
+	for _, v := range bgs {
+		length += 1
+		temp_str = fmt.Sprintf("[\"%s\",%f],", v.Time.Format("2006-01-02 15:04:05"), v.Value*MG_L_TO_MMOL_L)
+		str += temp_str
+	}
+	if length < 96 {
+		length = 96 - length
+		for i := 0; i < length; i++ {
+			str += temp_str
+		}
+	}
+	str = str[:len(str)-1]
+	str = fmt.Sprintf("{\"seq\":[%s]}", str)
+	//fmt.Println(str)
+
+	url := config.GetPrescriptionUrl()
+	payload := []byte(str)
+
+	resp, err := http.Post(url, "text/plain", bytes.NewBuffer(payload))
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	var preRes PrescriptionResult
+	err = json.Unmarshal(body, &preRes)
+	if err != nil {
+		return nil, err
+	}
+
+	return &preRes, nil
+}
+
+type PrescriptionResult struct {
+	Prescription string `json:"prescription"`
 }

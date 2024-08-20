@@ -94,6 +94,10 @@ func (b *Bg) Save(db *gorm.DB) error {
 	return db.Save(b).Error
 }
 
+func (b *Bg) Updates(db *gorm.DB) error {
+	return db.Updates(b).Error
+}
+
 type BgView struct {
 	ID    uint    `json:"id"`
 	Type  string  `json:"type"`

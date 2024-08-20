@@ -12,11 +12,6 @@ import (
 )
 
 func (b Base) GetEnergy(c *gin.Context, req *GetEnergyRequest) *GetEnergyResponse {
-	err, resp := service.SportPredict(req.HeartRate)
-	if err != nil {
-		handler.Errorf(c, err.Error())
-		return nil
-	}
 
 	go func(heartRate []int) {
 		heart := model.Heart{
@@ -26,6 +21,12 @@ func (b Base) GetEnergy(c *gin.Context, req *GetEnergyRequest) *GetEnergyRespons
 		}
 		_ = heart.Create(config.DB)
 	}(req.HeartRate)
+
+	err, resp := service.SportPredict(req.HeartRate)
+	if err != nil {
+		handler.Errorf(c, err.Error())
+		return nil
+	}
 
 	f, err := strconv.ParseFloat(resp.Energy, 64)
 	if err != nil {

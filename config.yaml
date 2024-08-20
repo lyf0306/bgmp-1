@@ -25,4 +25,5 @@ depthback: http://10.91.11.250:8997/predict
 algorithm:
   url: "http://212.64.29.100:52965/predict"
   sportpredict: http://localhost:3030/predict
+  prescription: http://10.91.11.250:8987/prescription
 single: true # 当前是否接入其他服务

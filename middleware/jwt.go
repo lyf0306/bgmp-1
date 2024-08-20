@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"github.com/bgmp/config"
 	"github.com/bgmp/handler"
 	"github.com/bgmp/service"
 	"github.com/gin-gonic/gin"
@@ -18,6 +19,11 @@ func JWT(c *gin.Context) {
 		handler.Errorf(c, err.Error())
 		return
 	}
+
+	if config.GetUseTestData() {
+		id = 6
+	}
+
 	c.Set("UserId", id)
 }
 

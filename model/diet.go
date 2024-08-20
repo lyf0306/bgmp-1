@@ -58,6 +58,10 @@ func (d *Diet) Save(db *gorm.DB) error {
 	return db.Save(d).Error
 }
 
+func (d *Diet) Updates(db *gorm.DB) error {
+	return db.Updates(d).Error
+}
+
 func (d *Diet) SetType(diet string) {
 	for i, v := range Diet_Types {
 		if v == diet {
