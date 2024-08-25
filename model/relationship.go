@@ -50,12 +50,37 @@ func (t *TherapeuticRelationship) Add(db *gorm.DB) error {
 		}
 		err = tx.Create(relationship).Error
 		if err != nil {
+			// 可能是被软删除了，恢复数据
+			//db.Unscoped().Model(&productToDelete).Update("DeletedAt", nil) // Restore soft deleted record
+
 			tx.Rollback()
 			return err
 		}
 	}
 	tx.Commit()
 	return nil
+}
+
+func (t *TherapeuticRelationship) Delete(db *gorm.DB) error {
+	//doctor := t.Doctor
+	return db.Table(Relation_Table).Unscoped().Where(Eq("doctor", t.Doctor)).Where("patient in (?)", t.Patients).Delete(nil).Error
+	//tx := db.Begin()
+	//for _, patient := range t.Patients {
+	//	user := User{}
+	//	user.ID = patient
+	//
+	//	relationship := &Relationship{
+	//		Doctor:  doctor,
+	//		Patient: patient,
+	//	}
+	//	err := tx.Where(Eq("patient", patient)).Where(Eq("doctor", doctor)).Delete(relationship).Error
+	//	if err != nil {
+	//		tx.Rollback()
+	//		return err
+	//	}
+	//}
+	//tx.Commit()
+	//return nil
 }
 
 func (r *Relationship) Delete(db *gorm.DB) error {

@@ -8,7 +8,9 @@ import (
 )
 
 func (b Base) GetAllPatients(c *gin.Context, req *GetAllPatientsRequest) *GetAllPatientsResponse {
-	users, err := model.GetUserByRole(config.DB, model.Patient)
+	condition := req.UserSelectConditions
+	condition.Role = model.Patient
+	users, err := model.GetUsersByCondition(config.DB, &condition)
 	if err != nil {
 		handler.Errorf(c, err.Error())
 		return nil
@@ -21,6 +23,7 @@ func (b Base) GetAllPatients(c *gin.Context, req *GetAllPatientsRequest) *GetAll
 }
 
 type GetAllPatientsRequest struct {
+	model.UserSelectConditions
 }
 
 type GetAllPatientsResponse struct {

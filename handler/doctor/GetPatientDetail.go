@@ -3,7 +3,6 @@ package doctor
 import (
 	"github.com/bgmp/config"
 	"github.com/bgmp/handler"
-	"github.com/bgmp/middleware"
 	"github.com/bgmp/model"
 	"github.com/gin-gonic/gin"
 )
@@ -17,7 +16,7 @@ func (b Base) GetPatientDetail(c *gin.Context, req *GetPatientDetailRequest) *Ge
 		return nil
 	}
 	detail := model.UserDetail{}
-	detail.UserId = middleware.GetUserId(c)
+	detail.UserId = req.PatientId
 	err = detail.GetByUserId(config.DB)
 	if err != nil {
 		handler.Errorf(c, err.Error())

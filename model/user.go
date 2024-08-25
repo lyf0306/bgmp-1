@@ -87,3 +87,21 @@ func GetUserIds(db *gorm.DB) ([]uint, error) {
 	}
 	return ids, nil
 }
+
+type UserSelectConditions struct {
+	Username string `json:"username"`
+	Role     int    `json:"role"`
+}
+
+func GetUsersByCondition(db *gorm.DB, condition *UserSelectConditions) ([]User, error) {
+	var users []User
+	tx := db.Where(Eq("role", condition.Role))
+	if condition.Username != "" {
+		tx = tx.Where("username LIKE ?", fmt.Sprintf("%%%s%%", condition.Username))
+	}
+	err := tx.Find(&users).Error
+	if err != nil {
+		return nil, err
+	}
+	return users, nil
+}
