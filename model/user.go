@@ -6,6 +6,7 @@ import (
 	"github.com/bgmp/config"
 	log "github.com/sirupsen/logrus"
 	"gorm.io/gorm"
+	"time"
 )
 
 const (
@@ -19,22 +20,25 @@ type User struct {
 	Avatar   string `json:"avatar"`
 	OpenId   string `json:"openId"`
 	Role     int    `json:"role"`
+	Phone    string `json:"phone"`
 }
 
 type UserVO struct {
 	ID       uint   `json:"id"`
 	Username string `json:"username"`
 	Avatar   string `json:"avatar"`
+	Phone    string `json:"phone"`
 }
 
-func (u *User) Create() error {
-	err := config.DB.Create(u).Error
+func (u *User) Create(db *gorm.DB) error {
+	err := db.Create(u).Error
 	if err != nil {
 		return err
 	}
 	detail := UserDetail{}
 	detail.UserId = u.ID
-	return detail.Create(config.DB)
+	detail.Birthday = time.Now()
+	return detail.Create(db)
 }
 
 func (u *User) Get(db *gorm.DB) error {
@@ -43,6 +47,10 @@ func (u *User) Get(db *gorm.DB) error {
 
 func (u *User) Save(db *gorm.DB) error {
 	return db.Save(u).Error
+}
+
+func (u *User) Update(db *gorm.DB) error {
+	return db.Model(u).Where(Eq("id", u.ID)).Updates(u).Error
 }
 
 func (u *User) IsDoctor() bool {
@@ -54,6 +62,7 @@ func (u *User) GetUserVO() *UserVO {
 		ID:       u.ID,
 		Username: u.Username,
 		Avatar:   u.Avatar,
+		Phone:    u.Phone,
 	}
 }
 

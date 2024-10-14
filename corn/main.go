@@ -19,6 +19,8 @@ func onceJob() {
 		log.Infof("更新 %s 的数据", end)
 		job.RefreshBgs(USER_ID, start, end)
 		job.RefreshDiets(USER_ID, start, end)
+		job.RefreshHearts(USER_ID, start, end)
+		job.RefreshExercise(USER_ID, start, end)
 	}
 
 	log.Info("更新完成\n\n")

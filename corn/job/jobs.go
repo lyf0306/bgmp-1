@@ -52,3 +52,48 @@ func RefreshDiets(userId uint, start time.Time, end time.Time) {
 		_ = diet.Updates(config.DB)
 	}
 }
+
+func RefreshHearts(userId uint, start time.Time, end time.Time) {
+	condition := model.HeartSelectConditions{
+		Start: model.Time{
+			Time: start,
+		},
+		End: model.Time{
+			Time: end,
+		},
+	}
+
+	hearts := model.ListHearts(config.DB,
+		map[string]any{model.Bg_UserId: userId},
+		&condition,
+	)
+
+	for _, heart := range hearts {
+		//diet.CreatedAt = time.Date(2024, 8, 17, diet.CreatedAt.Hour(), diet.CreatedAt.Minute(), diet.CreatedAt.Second(), 0, start.Location())
+		//heart.UpdatedAt = diet.CreatedAt.AddDate(0, 0, 1)
+
+		_ = heart.Updates(config.DB)
+	}
+}
+
+func RefreshExercise(userId uint, start time.Time, end time.Time) {
+	condition := model.ExerciseSelectConditions{
+		Start: model.Time{
+			Time: start,
+		},
+		End: model.Time{
+			Time: end,
+		},
+	}
+
+	hearts := model.ListExercise(config.DB,
+		map[string]any{model.Bg_UserId: userId},
+		&condition,
+	)
+
+	for _, heart := range hearts {
+		//diet.CreatedAt = time.Date(2024, 8, 17, diet.CreatedAt.Hour(), diet.CreatedAt.Minute(), diet.CreatedAt.Second(), 0, start.Location())
+		heart.CreateAt = heart.CreateAt.AddDate(0, 0, 1)
+		_ = heart.Updates(config.DB)
+	}
+}

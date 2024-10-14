@@ -34,6 +34,13 @@ func (b Base) GetEnergy(c *gin.Context, req *GetEnergyRequest) *GetEnergyRespons
 		return nil
 	}
 
+	exercise := model.Exercise{
+		UserId:   middleware.GetUserId(c),
+		Calorie:  f * 5 / 12,
+		CreateAt: time.Now(),
+	}
+	_ = exercise.Save(config.DB)
+
 	return &GetEnergyResponse{
 		Energy: f,
 	}

@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"github.com/bgmp/config"
 	"github.com/bgmp/handler"
 	"github.com/bgmp/model"
 	"github.com/bgmp/service"
@@ -21,7 +22,7 @@ func (b Base) LogIn(c *gin.Context, req *LogInRequest) *LogInResponse {
 			OpenId:   openid,
 			Role:     req.Role,
 		}
-		err := user.Create()
+		err := user.Create(config.DB)
 		if err != nil {
 			handler.Errorf(c, "创建用户失败")
 			return nil
