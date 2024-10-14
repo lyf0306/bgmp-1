@@ -66,6 +66,10 @@ func (u *User) GetUserVO() *UserVO {
 	}
 }
 
+func (u *User) GetByName(db *gorm.DB) error {
+	return db.Where("username = ?", u.Username).Find(u).Error
+}
+
 func GetUserByOpenId(openid string) (user *User, err error) {
 	log.Info("openid " + openid)
 	var users []User
