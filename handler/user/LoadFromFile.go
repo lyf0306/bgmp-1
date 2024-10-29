@@ -1,6 +1,7 @@
 package user
 
 import (
+	"errors"
 	"github.com/bgmp/config"
 	"github.com/bgmp/handler"
 	"github.com/bgmp/middleware"
@@ -53,32 +54,57 @@ type ColsRequest struct {
 	Sid string `json:"sid"`
 }
 
-func (b Base) LoadData(c *gin.Context, req *FileDataRequest) *string {
+func (b Base) LoadData(c *gin.Context, req *FileDataRequest) *struct{} {
 	i := req.Sid
-	sid, err := model.ParseSid(i)
-	if err != nil || sid == 0 {
-		handler.ReplyError(c, http.StatusBadRequest, "arg[Sid] is invalid")
+	userId := req.UserID
+	if userId == 0 {
+		userId = middleware.GetUserId(c)
+	}
+
+	err := saveData(i, req.Time, req.Value, userId)
+	if err != nil {
+		handler.ReplyError(c, http.StatusBadRequest, err.Error())
 		return nil
+	}
+
+	return &struct{}{}
+}
+
+type FileDataRequest struct {
+	Sid    string `json:"sid"`
+	Time   string `json:"time"`
+	Value  string `json:"value"`
+	UserID uint   `json:"user_id"`
+}
+
+func tryParseTime(str string) (time.Time, error) {
+	t, err := time.ParseInLocation(`2006/01/02 15:04:05`, str+":00", time.Local)
+	if err == nil {
+		return t, nil
+	}
+
+	t, err = time.ParseInLocation(`2006-01-02T15:04:05`, str, time.Local)
+	return t, err
+}
+
+func saveData(fid string, t string, value string, userId uint) error {
+	sid, err := model.ParseSid(fid)
+	if err != nil || sid == 0 {
+		return errors.New("arg[Sid] is invalid")
 	}
 	f := &model.File{}
 	f.Sid = sid
 	err = f.Get(config.DB)
 	if err != nil {
-		handler.ReplyError(c, http.StatusBadRequest, "file is not found")
-		c.Abort()
-		return nil
+		return errors.New("file is not found")
 	}
 	excel, err := service.OpenExcel(f.Link)
 	if err != nil {
-		log.Error(err)
-		handler.ReplyError(c, http.StatusInternalServerError, "failed to open file")
-		return nil
+		return errors.New("failed to open file")
 	}
 
 	sheet := excel.GetSheetList()[0]
 
-	t := req.Time
-	value := req.Value
 	times := make([]string, 0)
 	values := make([]string, 0)
 	cols, err := excel.Cols(sheet)
@@ -103,8 +129,7 @@ func (b Base) LoadData(c *gin.Context, req *FileDataRequest) *string {
 	}
 
 	if length <= 0 {
-		handler.ReplyError(c, http.StatusBadRequest, "错误的列号!")
-		return nil
+		return errors.New("错误的列号!")
 	}
 
 	for index := 0; index < length; index++ {
@@ -121,16 +146,14 @@ func (b Base) LoadData(c *gin.Context, req *FileDataRequest) *string {
 			v /= service.MG_L_TO_MMOL_L
 		}
 
-		actualTime, err := time.ParseInLocation(`2006/01/02 15:04:05`, times[index]+":00", time.Local)
+		actualTime, err := tryParseTime(times[index])
 		if err != nil {
 			log.Errorf("解析 %s 为时间格式失败", times[index])
 			continue
 		}
 		bgs = append(bgs, &model.Bg{
-			// 元数据
 			BgMeta: model.BgMeta{
-				// 从中间件中取到 id
-				UserId: middleware.GetUserId(c),
+				UserId: userId,
 			},
 			BgField: model.BgField{
 				Time:  actualTime,
@@ -142,16 +165,36 @@ func (b Base) LoadData(c *gin.Context, req *FileDataRequest) *string {
 
 	err = model.SaveBgsFromFile(bgs)
 	if err != nil {
-		handler.ReplyError(c, http.StatusInternalServerError, "failed to save file")
+		return errors.New("failed to save file")
+	}
+	return nil
+}
+
+func (b Base) LoadDataFromSpecificFile(c *gin.Context, req *LoadDataFromSpecificFileRequest) *struct{} {
+	t := ""
+	value := ""
+	switch req.Category {
+	case "小贝壳":
+		t = "时间"
+		value = "数值"
+	case "瞬感":
+		t = "时间"
+		value = "葡萄糖历史记录（mmol/L）"
+	default:
+		handler.ReplyError(c, http.StatusOK, "暂未支持")
 		return nil
 	}
 
-	res := "success"
-	return &res
+	err := saveData(req.Sid, t, value, req.UserID)
+	if err != nil {
+		handler.ReplyError(c, http.StatusOK, err.Error())
+		return nil
+	}
+	return &struct{}{}
 }
 
-type FileDataRequest struct {
-	Sid   string `json:"sid"`
-	Time  string `json:"time"`
-	Value string `json:"value"`
+type LoadDataFromSpecificFileRequest struct {
+	Sid      string `json:"sid"`
+	UserID   uint   `json:"user_id"`
+	Category string `json:"category"`
 }
