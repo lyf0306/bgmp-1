@@ -272,6 +272,13 @@ func Csii(bgs []model.Bg, extra *AgentExtra) (*CsiiResult, error) {
 }
 
 type CsiiResult struct {
-	Basal float32 `json:"basal,omitempty"`
-	Bolus float32 `json:"bolus"`
+	F0t3      float32 `json:"f0t3"`
+	F3t8      float32 `json:"f3t8"`
+	F8t12     float32 `json:"f8t12"`
+	F12t16    float32 `json:"f12t16"`
+	F16t20    float32 `json:"f16t20"`
+	F20t24    float32 `json:"f20t24"`
+	Breakfast float32 `json:"breakfast"`
+	Lunch     float32 `json:"lunch"`
+	Dinner    float32 `json:"dinner"`
 }

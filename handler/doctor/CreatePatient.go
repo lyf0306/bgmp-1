@@ -30,19 +30,20 @@ func (b Base) CreatePatient(c *gin.Context, req *CreatePatientRequest) *CreatePa
 }
 
 type CreatePatientRequest struct {
-	Name         string
-	Phone        string
-	Gender       int
-	Age          int
-	Weight       float32
-	Height       float32
-	Smoke        float32
-	Alcohol      int
-	Diabetes     float32
-	Macro        int
-	Micro        int
-	Hba1c        float32
-	Hypoglycemia int
+	Name           string
+	Phone          string
+	Gender         int
+	Age            int
+	Weight         float32
+	Height         float32
+	Smoke          float32
+	Alcohol        int
+	Diabetes       float32
+	Macro          int
+	Micro          int
+	Hba1c          float32
+	Hypoglycemia   int
+	TypeOfDiabetes string
 }
 
 type CreatePatientResponse struct {
@@ -96,4 +97,5 @@ func updateDetail(req *CreatePatientRequest, detail *model.UserDetail) {
 
 	detail.Hypoglycemia = int8(req.Hypoglycemia)
 
+	detail.TypeOfDiabetes = req.TypeOfDiabetes
 }
