@@ -100,6 +100,14 @@ func GetPrescriptionUrl() string {
 	return viper.GetString("algorithm.prescription")
 }
 
+func GetAgentUrl() string {
+	return viper.GetString("algorithm.agent")
+}
+
+func GetCsiiUrl() string {
+	return viper.GetString("algorithm.csii")
+}
+
 func InitForTest() {
 	// init config
 	if err := LoadCfg(); err != nil {

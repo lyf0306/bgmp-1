@@ -17,14 +17,83 @@ func (b Base) CreatePatient(c *gin.Context, req *CreatePatientRequest) *CreatePa
 		handler.Errorf(c, err.Error())
 		return nil
 	}
+
+	detail := &model.UserDetail{}
+	detail.UserId = user.ID
+	_ = detail.GetByUserId(config.DB)
+
+	updateDetail(req, detail)
+
+	_ = detail.Update(config.DB)
+
 	return &CreatePatientResponse{ID: user.ID}
 }
 
 type CreatePatientRequest struct {
-	Name  string
-	Phone string
+	Name         string
+	Phone        string
+	Gender       int
+	Age          int
+	Weight       float32
+	Height       float32
+	Smoke        float32
+	Alcohol      int
+	Diabetes     float32
+	Macro        int
+	Micro        int
+	Hba1c        float32
+	Hypoglycemia int
 }
 
 type CreatePatientResponse struct {
 	ID uint
+}
+
+func updateDetail(req *CreatePatientRequest, detail *model.UserDetail) {
+	if req.Gender == 0 {
+		detail.Gender = 1
+	} else {
+		detail.Gender = 2
+	}
+
+	if req.Age != 0 {
+		detail.Age = int8(req.Age)
+	}
+
+	if req.Weight != 0 {
+		detail.Weight = req.Weight
+	}
+
+	if req.Height != 0 {
+		detail.Height = req.Height
+	}
+
+	if req.Smoke != 0 {
+		detail.SmokingHistory = req.Smoke
+	}
+
+	if req.Alcohol == 0 {
+		detail.AlcoholDrinkingHistory = "drinker"
+	} else {
+		detail.AlcoholDrinkingHistory = "non-drinker"
+	}
+
+	detail.DurationOfDiabetes = req.Diabetes
+
+	if req.Macro == 0 {
+		detail.DiabeticMacrovascularComplications = "none"
+	} else {
+		detail.DiabeticMacrovascularComplications = "have"
+	}
+
+	if req.Micro == 0 {
+		detail.DiabeticMicrovascularComplications = "none"
+	} else {
+		detail.DiabeticMicrovascularComplications = "have"
+	}
+
+	detail.Hba1c = req.Hba1c
+
+	detail.Hypoglycemia = int8(req.Hypoglycemia)
+
 }
