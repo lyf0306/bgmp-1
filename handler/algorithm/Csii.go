@@ -25,7 +25,7 @@ func (b Base) Csii(c *gin.Context, req *AgentRequest) *service.CsiiResult {
 
 	extra := transformExtra(detail)
 
-	list, err := service.Csii(bgs, extra)
+	list, err := service.Csii(bgs, extra, detail.Weight)
 	if err != nil {
 		handler.Errorf(c, err.Error())
 		return nil

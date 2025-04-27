@@ -18,8 +18,8 @@ db:
 gormlog: true
 encrypt:
   jwt_secret: Rtx8BPKOEF2mB6mGVKENIPWYQS3JOEYijxR42qRgq0iBb5
-appid: wx6ac91e169bfeb7da
-appSecret: 7ebf9731ea92c995a642034bc0d973e8
+appid: wx0f116eb0bd68d595
+appSecret: 5594f647d54f246fd146288f3c565edd
 segback: http://10.91.11.250:8998/predict?id=%s&num=%d
 depthback: http://10.91.11.250:8997/predict
 algorithm:
@@ -28,4 +28,4 @@ algorithm:
   prescription: http://10.91.11.250:8987/prescription
   agent: http://10.91.11.250:8987/agent
   csii: http://10.91.11.250:8987/csii
-single: true # 当前是否接入其他服务
+single: false # 当前是否接入其他服务

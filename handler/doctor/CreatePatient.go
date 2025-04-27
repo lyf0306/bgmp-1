@@ -29,7 +29,38 @@ func (b Base) CreatePatient(c *gin.Context, req *CreatePatientRequest) *CreatePa
 	return &CreatePatientResponse{ID: user.ID}
 }
 
+func (b Base) UpdatePatient(c *gin.Context, req *CreatePatientRequest) *struct{} {
+	user := &model.User{}
+	user.ID = req.ID
+	if err := user.Get(config.DB); err != nil {
+		handler.Errorf(c, err.Error())
+		return nil
+	}
+
+	user.Username = req.Name
+	user.Phone = req.Phone
+
+	if err := user.Update(config.DB); err != nil {
+		handler.Errorf(c, err.Error())
+		return nil
+	}
+
+	detail := &model.UserDetail{}
+	detail.UserId = user.ID
+	if err := detail.GetByUserId(config.DB); err != nil {
+		handler.Errorf(c, err.Error())
+		return nil
+	}
+
+	updateDetail(req, detail)
+
+	_ = detail.Update(config.DB)
+
+	return &struct{}{}
+}
+
 type CreatePatientRequest struct {
+	ID             uint `json:"id"`
 	Name           string
 	Phone          string
 	Gender         int
@@ -51,7 +82,7 @@ type CreatePatientResponse struct {
 }
 
 func updateDetail(req *CreatePatientRequest, detail *model.UserDetail) {
-	if req.Gender == 0 {
+	if req.Gender == 1 {
 		detail.Gender = 1
 	} else {
 		detail.Gender = 2
@@ -74,9 +105,9 @@ func updateDetail(req *CreatePatientRequest, detail *model.UserDetail) {
 	}
 
 	if req.Alcohol == 0 {
-		detail.AlcoholDrinkingHistory = "drinker"
-	} else {
 		detail.AlcoholDrinkingHistory = "non-drinker"
+	} else {
+		detail.AlcoholDrinkingHistory = "drinker"
 	}
 
 	detail.DurationOfDiabetes = req.Diabetes

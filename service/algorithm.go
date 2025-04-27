@@ -84,7 +84,7 @@ type PredictResult struct {
 	Value float64 `json:"value"`
 }
 
-func Prescription(bgs []model.Bg) (*PrescriptionResult, error) {
+func Prescription(bgs []model.Bg, extra *AgentExtra) (*PrescriptionResult, error) {
 	length := 0
 
 	// 补充到96个并整理合适
@@ -105,7 +105,15 @@ func Prescription(bgs []model.Bg) (*PrescriptionResult, error) {
 		}
 	}
 	str = str[:len(str)-1]
-	str = fmt.Sprintf("{\"seq\":[%s]}", str)
+	//str = fmt.Sprintf("{\"seq\":[%s]}", str)
+
+	extraBytes, err := json.Marshal(extra)
+	if err != nil {
+		return nil, err
+	}
+	extraStr := string(extraBytes)
+
+	str = fmt.Sprintf("{\"seq\":[%s], \"extra\":%s}", str, extraStr)
 	//fmt.Println(str)
 
 	url := config.GetPrescriptionUrl()
@@ -214,29 +222,31 @@ type AgentResult struct {
 	Agent [][]string `json:"agent"`
 }
 
-func Csii(bgs []model.Bg, extra *AgentExtra) (*CsiiResult, error) {
-	length := 0
+func Csii(bgs []model.Bg, extra *AgentExtra, weight float32) (*CsiiResult, error) {
+	//length := 0
 
 	// 补充到96个并整理合适
-	var str string
-	var temp_str string
-	for i, j := 0, len(bgs)-1; i < j; i, j = i+1, j-1 {
-		bgs[i], bgs[j] = bgs[j], bgs[i] //reverse the slice
-	}
-	for _, v := range bgs {
-		length += 1
-		temp_str = fmt.Sprintf("[\"%s\",%f],", v.Time.Format("2006-01-02 15:04:05"), v.Value*MG_L_TO_MMOL_L)
-		str += temp_str
-	}
-	if length < 96 {
-		temp_str = fmt.Sprintf("[\"%s\",%f],", bgs[0].Time.Format("2006-01-02 15:04:05"), bgs[0].Value*MG_L_TO_MMOL_L)
-		length = 96 - length
-		for i := 0; i < length; i++ {
-			str += temp_str
-		}
-	}
+	//var str string
+	//var temp_str string
+	//for i, j := 0, len(bgs)-1; i < j; i, j = i+1, j-1 {
+	//	bgs[i], bgs[j] = bgs[j], bgs[i] //reverse the slice
+	//}
+	//for _, v := range bgs {
+	//	length += 1
+	//	temp_str = fmt.Sprintf("[\"%s\",%f],", v.Time.Format("2006-01-02 15:04:05"), v.Value*MG_L_TO_MMOL_L)
+	//	str += temp_str
+	//}
+	//if length <= 0 {
+	//	return nil, errors.New("No Data Found!")
+	//} else if length < 96 {
+	//	temp_str = fmt.Sprintf("[\"%s\",%f],", bgs[0].Time.Format("2006-01-02 15:04:05"), bgs[0].Value*MG_L_TO_MMOL_L)
+	//	length = 96 - length
+	//	for i := 0; i < length; i++ {
+	//		str += temp_str
+	//	}
+	//}
 
-	seq := str[:len(str)-1]
+	//seq := str[:len(str)-1]
 
 	extraBytes, err := json.Marshal(extra)
 	if err != nil {
@@ -244,7 +254,8 @@ func Csii(bgs []model.Bg, extra *AgentExtra) (*CsiiResult, error) {
 	}
 	extraStr := string(extraBytes)
 
-	str = fmt.Sprintf("{\"seq\":[%s], \"extra\":%s}", seq, extraStr)
+	//str = fmt.Sprintf("{\"seq\":[%s], \"extra\":%s}", seq, extraStr)
+	str := fmt.Sprintf("{\"extra\":%s,\"weight\":%f}", extraStr, weight)
 
 	payload := []byte(str)
 
@@ -272,13 +283,6 @@ func Csii(bgs []model.Bg, extra *AgentExtra) (*CsiiResult, error) {
 }
 
 type CsiiResult struct {
-	F0t3      float32 `json:"f0t3"`
-	F3t8      float32 `json:"f3t8"`
-	F8t12     float32 `json:"f8t12"`
-	F12t16    float32 `json:"f12t16"`
-	F16t20    float32 `json:"f16t20"`
-	F20t24    float32 `json:"f20t24"`
-	Breakfast float32 `json:"breakfast"`
-	Lunch     float32 `json:"lunch"`
-	Dinner    float32 `json:"dinner"`
+	Basal float32 `json:"basal,omitempty"`
+	Bolus float32 `json:"bolus"`
 }
