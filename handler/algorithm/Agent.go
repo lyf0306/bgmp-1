@@ -15,6 +15,9 @@ func (b Base) Agent(c *gin.Context, req *AgentRequest) [][]string {
 		userId = req.PatientId
 	}
 	bgs := model.GetBgBefore(config.DB, userId, req.Time, 96)
+	if len(bgs) == 0 {
+		return [][]string{{"暂无药物推荐"}}
+	}
 
 	detail := &model.UserDetail{}
 	detail.UserId = userId

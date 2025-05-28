@@ -152,10 +152,37 @@ func ListBgViews(db *gorm.DB, where map[string]any, conditions *BgSelectConditio
 	return bgs
 }
 
-func GetBgBefore(db *gorm.DB, userId uint, time Time, number int) []Bg {
+func GetBgBefore(db *gorm.DB, userId uint, t Time, number int) []Bg {
 	var bgs []Bg
 
-	_ = db.Table(Bg_Table).Limit(number).Where(LtEq(Bg_Time, time.Time)).Where(Eq(Bg_UserId, userId)).Order(Bg_Time + " desc").Find(&bgs).Error
+	var b time.Time
+	err := db.Table(Bg_Table).
+		Select("MAX(time)").
+		Where(LtEq(Bg_Time, t.Time)).
+		Where(Eq(Bg_UserId, userId)).
+		Scan(&b).Error
+	if err != nil {
+		log.Info("查询最大时间失败: %v", err)
+		return bgs
+	}
+	if b.IsZero() {
+		log.Println("未查询到任何小于 a 的记录，退出")
+		return bgs
+	}
+	start := b.AddDate(0, 0, -2)
+	end := b
+
+	err = db.Table(Bg_Table).Where(LtEq(Bg_Time, end)).Where(Gt(Bg_Time, start)).Where(Eq(Bg_UserId, userId)).Order(Bg_Time + " desc").Find(&bgs).Error
+
+	if err != nil {
+		log.Fatalf("Between error: %v", err)
+		return bgs
+	}
+	if len(bgs) >= number {
+		return bgs
+	}
+
+	_ = db.Table(Bg_Table).Limit(number).Where(LtEq(Bg_Time, t.Time)).Where(Eq(Bg_UserId, userId)).Order(Bg_Time + " desc").Find(&bgs).Error
 
 	return bgs
 }

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"github.com/bgmp/config"
 	"github.com/bgmp/handler"
-	"github.com/bgmp/handler/file"
 	"github.com/bgmp/model"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
@@ -27,7 +26,7 @@ func (b Base) Nutrition(c *gin.Context, req *NutritionRequest) *NutritionRespons
 	foodReq := []FoodReq{}
 
 	for i := range req.Foods {
-		file.DeleteFile(req.Foods[i].Region)
+		//file.DeleteFile(req.Foods[i].Region)
 		foodReq = append(foodReq, FoodReq{
 			Num:  req.Foods[i].Food,
 			Name: req.Foods[i].Name,
@@ -78,7 +77,7 @@ func (b Base) Nutrition(c *gin.Context, req *NutritionRequest) *NutritionRespons
 
 	diet.Foods.FoodList = rsp.Results
 	_ = diet.Save(config.DB)
-	_ = file.DeleteFile(sid)
+	//_ = file.DeleteFile(sid)
 
 	return &NutritionResponse{
 		DepthBackResp: rsp,

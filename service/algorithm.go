@@ -84,7 +84,7 @@ type PredictResult struct {
 	Value float64 `json:"value"`
 }
 
-func Prescription(bgs []model.Bg, extra *AgentExtra) (*PrescriptionResult, error) {
+func Prescription(bgs []model.Bg, extra *AgentExtra, therapy *model.InsulinTherapy) (*PrescriptionResult, error) {
 	length := 0
 
 	// 补充到96个并整理合适
@@ -113,8 +113,12 @@ func Prescription(bgs []model.Bg, extra *AgentExtra) (*PrescriptionResult, error
 	}
 	extraStr := string(extraBytes)
 
-	str = fmt.Sprintf("{\"seq\":[%s], \"extra\":%s}", str, extraStr)
-	//fmt.Println(str)
+	therapyStr, err := json.Marshal(therapy)
+	if err != nil {
+		return nil, err
+	}
+	str = fmt.Sprintf("{\"seq\":[%s], \"extra\":%s, \"therapy\":%s}", str, extraStr, therapyStr)
+	//log.Info(str)
 
 	url := config.GetPrescriptionUrl()
 	payload := []byte(str)
@@ -272,9 +276,10 @@ func Csii(bgs []model.Bg, extra *AgentExtra, weight float32) (*CsiiResult, error
 		return nil, err
 	}
 
+	//fmt.Println(string(body))
 	var preRes CsiiResult
 	err = json.Unmarshal(body, &preRes)
-	fmt.Println(preRes)
+	//fmt.Println(preRes)
 	if err != nil {
 		return nil, err
 	}

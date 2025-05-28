@@ -12,6 +12,7 @@ func DefaultHandler(c *gin.Context) {
 }
 
 func (b Base) Ping(c *gin.Context, req *PingRequest) *PingResponse {
+	//time.Sleep(time.Minute * 3)
 	return &PingResponse{
 		Value: "Pong",
 		Echo:  req.Echo,
