@@ -5,7 +5,33 @@ import (
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
 	"gopkg.in/natefinch/lumberjack.v2"
+	"time"
 )
+
+var (
+	useTestData = false
+	timer       *time.Timer
+)
+
+func SetUseTestData(enable bool) {
+	if timer != nil {
+		_ = timer.Stop()
+	}
+
+	if enable {
+		// 开启定时器
+		timer = time.AfterFunc(10*time.Minute, func() {
+			log.Infof("关闭使用测试数据！")
+			useTestData = false
+		})
+	}
+
+	useTestData = enable
+}
+
+func GetUseTestData() bool {
+	return useTestData
+}
 
 func Init() {
 	// init config
@@ -56,6 +82,30 @@ func GetAppSecret() string {
 
 func GetSecret() string {
 	return viper.GetString("encrypt.jwt_secret")
+}
+
+func GetSingle() bool {
+	return viper.GetString("single") == "true"
+}
+
+func GetAlgorithmUrl() string {
+	return viper.GetString("algorithm.url")
+}
+
+func GetSportPredictUrl() string {
+	return viper.GetString("algorithm.sportpredict")
+}
+
+func GetPrescriptionUrl() string {
+	return viper.GetString("algorithm.prescription")
+}
+
+func GetAgentUrl() string {
+	return viper.GetString("algorithm.agent")
+}
+
+func GetCsiiUrl() string {
+	return viper.GetString("algorithm.csii")
 }
 
 func InitForTest() {

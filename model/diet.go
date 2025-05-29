@@ -19,15 +19,27 @@ type Diet struct {
 }
 
 const (
-	Diet_Table  = "diets"
-	Diet_Foods  = "foods"
-	Diet_UserId = "user_id"
-	Diet_Time   = "created_at"
+	Diet_Table    = "diets"
+	Diet_Foods    = "foods"
+	Diet_UserId   = "user_id"
+	Diet_Time     = "created_at"
+	Diet_Eat_Time = "eat_at"
+	Diet_Type     = "type"
 )
 
+var Diet_Types = []string{
+	"meaningless",
+	"breakfast",
+	"lunch",
+	"dinner",
+	"snack",
+}
+
 type DietField struct {
-	PicId Sid   `json:"picId"`
-	Foods Foods `json:"foods"`
+	PicId   Sid    `json:"picId"`
+	Foods   Foods  `json:"foods"`
+	Comment string `json:"comment"`
+	Type    int    `json:"type"`
 }
 
 func (d *Diet) Create(db *gorm.DB) error {
@@ -44,6 +56,20 @@ func (d *Diet) Delete(db *gorm.DB) error {
 
 func (d *Diet) Save(db *gorm.DB) error {
 	return db.Save(d).Error
+}
+
+func (d *Diet) Updates(db *gorm.DB) error {
+	return db.Updates(d).Error
+}
+
+func (d *Diet) SetType(diet string) {
+	for i, v := range Diet_Types {
+		if v == diet {
+			d.Type = i
+			return
+		}
+	}
+	d.Type = 0
 }
 
 type Food struct {
@@ -73,18 +99,22 @@ func (j Foods) Value() (driver.Value, error) {
 }
 
 type DietView struct {
-	ID    uint   `json:"id"`
-	PicId string `json:"picId"`
-	Foods []Food `json:"foods"`
-	Time  int64  `json:"time"`
+	ID      uint   `json:"id"`
+	PicId   string `json:"picId"`
+	Foods   []Food `json:"foods"`
+	Time    int64  `json:"time"`
+	Comment string `json:"comment"`
+	Type    string `json:"type"`
 }
 
 func FormatDietView(field *Diet) DietView {
 	return DietView{
-		ID:    field.ID,
-		PicId: field.PicId.String(),
-		Foods: field.Foods.FoodList,
-		Time:  field.CreatedAt.Unix(),
+		ID:      field.ID,
+		PicId:   field.PicId.String(),
+		Foods:   field.Foods.FoodList,
+		Time:    field.CreatedAt.Unix(),
+		Comment: field.Comment,
+		Type:    Diet_Types[field.Type],
 	}
 }
 

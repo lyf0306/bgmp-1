@@ -2,12 +2,17 @@ package model
 
 import (
 	"errors"
+	"fmt"
+	"github.com/bgmp/config"
+	log "github.com/sirupsen/logrus"
+
 	"gorm.io/gorm"
 	"strings"
 	"time"
 )
 
 const (
+	// 常量计数器 iota 下面的自动递增 1 类似枚举类
 	BgNull = iota
 	// 空腹
 	EmptyStomach
@@ -53,6 +58,7 @@ type BgMeta struct {
 	UserId uint `json:"user_id"`
 }
 
+// 继承了这两个结构体的元素
 type Bg struct {
 	BgMeta
 	BgField
@@ -88,6 +94,10 @@ func (b *Bg) Save(db *gorm.DB) error {
 	return db.Save(b).Error
 }
 
+func (b *Bg) Updates(db *gorm.DB) error {
+	return db.Updates(b).Error
+}
+
 type BgView struct {
 	ID    uint    `json:"id"`
 	Type  string  `json:"type"`
@@ -113,6 +123,7 @@ type BgSelectConditions struct {
 func ListBgs(db *gorm.DB, where map[string]any, conditions *BgSelectConditions) []Bg {
 	var bgs []Bg
 	sql := db.Table(Bg_Table).Where(where)
+	// 条件拼接
 	if conditions.Start.Time.Unix() != 0 {
 		sql = sql.Where(GtEq(Bg_Time, conditions.Start.Time))
 	}
@@ -122,6 +133,7 @@ func ListBgs(db *gorm.DB, where map[string]any, conditions *BgSelectConditions) 
 	if conditions.Type != BgNull {
 		sql = sql.Where(Eq(Bg_Type, conditions.Type))
 	}
+	// 执行 sql 语句
 	sql.Find(&bgs)
 	return bgs
 }
@@ -130,11 +142,48 @@ func ListBgViews(db *gorm.DB, where map[string]any, conditions *BgSelectConditio
 	var bgs []BgView
 	rows := ListBgs(db, where, conditions)
 	for i := range rows {
+		// 筛除没有意义的数据
 		if rows[i].Type == BgNull {
 			continue
 		}
+		// 数据整形，调整好返回的格式
 		bgs = append(bgs, FormatBgView(&rows[i]))
 	}
+	return bgs
+}
+
+func GetBgBefore(db *gorm.DB, userId uint, t Time, number int) []Bg {
+	var bgs []Bg
+
+	var b time.Time
+	err := db.Table(Bg_Table).
+		Select("MAX(time)").
+		Where(LtEq(Bg_Time, t.Time)).
+		Where(Eq(Bg_UserId, userId)).
+		Scan(&b).Error
+	if err != nil {
+		log.Info("查询最大时间失败: %v", err)
+		return bgs
+	}
+	if b.IsZero() {
+		log.Println("未查询到任何小于 a 的记录，退出")
+		return bgs
+	}
+	start := b.AddDate(0, 0, -1)
+	end := b
+
+	err = db.Table(Bg_Table).Where(LtEq(Bg_Time, end)).Where(Gt(Bg_Time, start)).Where(Eq(Bg_UserId, userId)).Order(Bg_Time + " desc").Find(&bgs).Error
+
+	if err != nil {
+		log.Fatalf("Between error: %v", err)
+		return bgs
+	}
+	if len(bgs) >= number {
+		return bgs
+	}
+
+	_ = db.Table(Bg_Table).Limit(number).Where(LtEq(Bg_Time, t.Time)).Where(Eq(Bg_UserId, userId)).Order(Bg_Time + " desc").Find(&bgs).Error
+
 	return bgs
 }
 
@@ -207,4 +256,42 @@ func FormatBgType(t BgType) string {
 	}
 
 	return ""
+}
+
+func SaveBgsFromFile(bf []*Bg) error {
+	// 开启事务
+	tx := config.DB.Begin()
+	for _, bg := range bf {
+		log.Info("保存数据", *bg)
+		err := bg.Create(tx)
+		if err != nil {
+			tx.Rollback()
+			log.Error(err)
+			return err
+		}
+	}
+	tx.Commit()
+	return nil
+}
+
+type TimeForm struct {
+	Year  uint `json:"year"`
+	Month uint `json:"month"`
+}
+
+func GetFilters(db *gorm.DB, year uint, month uint, userId uint) ([]int, error) {
+	var filters []int
+	var sql string
+	if year == 0 {
+		sql = fmt.Sprintf(`select distinct year(time) from bgs where user_id = %d`, userId)
+	} else if month == 0 {
+		sql = fmt.Sprintf(`select distinct month(time) from bgs where user_id = %d and year(time) = %d`, userId, year)
+	} else {
+		sql = fmt.Sprintf(`select distinct day(time) from bgs where user_id = %d and year(time) = %d and month(time) = %d`, userId, year, month)
+	}
+	err := db.Raw(sql).Scan(&filters).Error
+	if err != nil {
+		return nil, err
+	}
+	return filters, nil
 }

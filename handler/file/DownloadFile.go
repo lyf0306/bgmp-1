@@ -20,6 +20,10 @@ func DownloadFile(c *gin.Context) {
 	f := &model.File{}
 	f.Sid = sid
 	err = f.Get(config.DB)
+	if err != nil {
+		handler.ReplyError(c, http.StatusBadRequest, "file is not found")
+		return
+	}
 	content, err := service.DownloadFile(f.Link)
 	if err != nil {
 		log.Error(err)

@@ -18,21 +18,29 @@ func UploadFile(c *gin.Context) {
 		return
 	}
 
+	// 二进制文件读取下来
 	requestBody, err := io.ReadAll(c.Request.Body)
+	if len(requestBody) <= 0 {
+		handler.ReplyError(c, http.StatusBadRequest, "请勿传入空文件！")
+		return
+	}
+
 	if err != nil {
 		log.Error("failed to read request body file")
 		handler.ReplyError(c, http.StatusInternalServerError, "failed to read request body")
 		return
 	}
+	// 取唯一ID
 	sid := service.NextId()
-	link, err := service.UploadFile(sid.String(), requestBody)
+	fileType := c.GetHeader("Content-Type")
+
+	link, err := service.UploadFile(sid.String(), requestBody, fileType)
 	if err != nil {
 		log.Error(err)
 		handler.ReplyError(c, http.StatusInternalServerError, "保存文件失败")
 		return
 	}
 
-	fileType := c.Request.Header.Get("Content-Type")
 	file := model.File{
 		FileField: model.FileField{
 			Sid:  sid,
