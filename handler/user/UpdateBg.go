@@ -11,11 +11,13 @@ import (
 func (b Base) UpdateBg(c *gin.Context, req *UpdateBgRequest) *UpdateBgResponse {
 	bg := &model.Bg{}
 	bg.ID = req.Id
+	// 查找出来
 	err := bg.Get(config.DB)
 	if err != nil {
 		handler.Errorf(c, "记录不存在")
 		return nil
 	}
+	// 按照传过来的条件进行修改
 	if req.Time.Unix() != 0 {
 		bg.Time = req.Time.Time
 	}
@@ -25,6 +27,7 @@ func (b Base) UpdateBg(c *gin.Context, req *UpdateBgRequest) *UpdateBgResponse {
 	if req.Type != model.BgNull {
 		bg.Type = req.Type
 	}
+	// 修改完成后保存
 	err = bg.Save(config.DB)
 	if err != nil {
 		handler.Errorf(c, "更新记录失败")

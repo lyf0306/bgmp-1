@@ -7,11 +7,19 @@ import (
 	"github.com/bgmp/model"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
+	"net/http"
 )
 
 func (b Base) AddBg(c *gin.Context, req *AddBgRequest) *AddBgResponse {
+	if req.Type == model.BgNull || req.Value == 0 {
+		handler.ReplyError(c, http.StatusBadRequest, "请正确传入参数！")
+		return nil
+	}
+
 	bg := model.Bg{
+		// 元数据
 		BgMeta: model.BgMeta{
+			// 从中间件中取到 id
 			UserId: middleware.GetUserId(c),
 		},
 		BgField: model.BgField{
@@ -26,17 +34,21 @@ func (b Base) AddBg(c *gin.Context, req *AddBgRequest) *AddBgResponse {
 		log.Error(err)
 		return nil
 	}
+	//go service.TrySavePredict(middleware.GetUserId(c), req.Time)
 	return &AddBgResponse{
+		// 自动会返回添加数据的ID
 		Id: bg.ID,
 	}
 }
 
+// DTO
 type AddBgRequest struct {
 	Time  model.Time   `json:"time"`
 	Value float64      `json:"value"`
 	Type  model.BgType `json:"type"`
 }
 
+// VO
 type AddBgResponse struct {
 	Id uint `json:"id"`
 }

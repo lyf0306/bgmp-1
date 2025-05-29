@@ -62,6 +62,12 @@ func Parse(tokenString string) (id uint, err error) {
 }
 
 func Code2Session(code string) (openid, sessionKey string, err error) {
+	if config.GetSingle() {
+		openid = "okcWi5Nt0VLh2dngjqy5f3g37bck"
+		sessionKey = "meaningless"
+		return
+	}
+
 	url := fmt.Sprintf(`https://api.weixin.qq.com/sns/jscode2session?appid=%s&secret=%s&js_code=%s&grant_type=authorization_code`, config.GetAppId(), config.GetAppSecret(), code)
 	log.Info("Code2Session url: ", url)
 

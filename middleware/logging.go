@@ -31,7 +31,7 @@ func Logging(c *gin.Context) {
 	if err != nil {
 		log.Error("failed to read request body")
 		handler.ReplyString(c, http.StatusInternalServerError, "failed to read request body")
-		c.Abort()
+		c.Abort() // 阻止后续逻辑，直接返回
 		return
 	}
 
