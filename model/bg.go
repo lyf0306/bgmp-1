@@ -169,7 +169,7 @@ func GetBgBefore(db *gorm.DB, userId uint, t Time, number int) []Bg {
 		log.Println("未查询到任何小于 a 的记录，退出")
 		return bgs
 	}
-	start := b.AddDate(0, 0, -2)
+	start := b.AddDate(0, 0, -1)
 	end := b
 
 	err = db.Table(Bg_Table).Where(LtEq(Bg_Time, end)).Where(Gt(Bg_Time, start)).Where(Eq(Bg_UserId, userId)).Order(Bg_Time + " desc").Find(&bgs).Error

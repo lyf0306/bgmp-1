@@ -13,19 +13,19 @@ import (
 func InitCron() {
 	c := cron.New()
 	_, err := c.AddFunc("@every 15m", func() {
-		log.Info("尝试进行一轮更新")
+		log.Debug("尝试进行一轮更新")
 		ids, err := model.GetUserIds(config.DB)
 		if err == nil {
 			for _, id := range ids {
 				TrySavePredict(id, model.Time{Time: time.Now()})
-				log.Infof("更新 %d 信息", id)
+				log.Debugf("更新 %d 信息", id)
 			}
 		}
 	})
 	if err != nil {
 		return
 	}
-	log.Info("开始每15分钟执行预测定时任务")
+	log.Debug("开始每15分钟执行预测定时任务")
 	c.Run()
 }
 
@@ -118,7 +118,7 @@ func TrySavePredict(userId uint, t model.Time) {
 	if predict.Value > 50 {
 		predict.Value /= MG_L_TO_MMOL_L
 	}
-	log.Info("保存数据 ", predict)
+	log.Debug("保存数据 ", predict)
 	err = predict.Create(config.DB)
 	if err != nil {
 		log.Error(err.Error())
