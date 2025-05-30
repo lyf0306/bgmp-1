@@ -1,0 +1,80 @@
+services:
+  caddy:
+    image: caddy
+    restart: unless-stopped
+    volumes:
+      - /root/important/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - /root/important/caddy/data:/data
+      - /root/important/caddy/config:/config
+    environment:
+      - ACME_AGREE=true  # Agree to Let's Encrypt terms automatically
+    networks:
+      bgmp-network:
+        ipv4_address: 172.28.1.98
+  frpc:
+    image: snowdreamtech/frpc
+    restart: unless-stopped
+    volumes:
+      - /root/important/frp/back.toml:/frp/frpc.toml
+    command: -c /frp/frpc.toml
+    networks:
+      - bgmp-network
+  backend:
+    image: bgmp:1.0
+    hostname: backend
+    restart: unless-stopped
+    volumes:
+      - /root/important/backend:/root/backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - bgmp-network
+  mysql:
+    image: mysql
+    hostname: mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=1234
+    networks:
+      - bgmp-network
+    ports:
+      - 29761:3306
+    volumes:
+      - /root/important/mysql/data:/var/lib/mysql
+      - /root/important/mysql/conf:/etc/mysql/conf.d
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  segrec:
+    image: segrec:1.0
+    runtime: nvidia
+    hostname: segrec
+    restart: unless-stopped
+    volumes:
+      - /root/important/mpcode/seg_rec_code:/root/seg_rec_code
+    command:
+      - bash
+      - /root/run.sh
+    networks:
+      - bgmp-network
+  lapdepth:
+    image: lapdepth:1.0
+    runtime: nvidia
+    hostname: lapdepth
+    restart: unless-stopped
+    volumes:
+      - /root/important/mpcode/lap-depth:/root/lap-depth
+    command:
+      - bash
+      - /root/run.sh
+    networks:
+      - bgmp-network
+
+networks:
+  bgmp-network:
+    ipam:
+     config:
+       - subnet: 172.28.1.0/24
