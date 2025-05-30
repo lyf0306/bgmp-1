@@ -1,0 +1,27 @@
+addr: :36592
+log:
+  location: /root/backend/log/bgmp.log
+  maxSize: 10       # megabytes
+  maxBackups: 3
+  maxAge: 28        # days
+apibase: /bgmp
+fslocation: /root/backend/files
+db:
+  name: bgmp
+  addr: mysql:3306
+  username: root
+  password: 1234
+gormlog: true
+encrypt:
+  jwt_secret: Rtx8BPKOEF2mB6mGVKENIPWYQS3JOEYijxR42qRgq0iBb5
+appid: wx0f116eb0bd68d595
+appSecret: 5594f647d54f246fd146288f3c565edd
+segback: http://segrec:8998/predict?id=%s&num=%d
+depthback: http://lapdepth:8997/predict
+algorithm:
+  url: "http://micn:8989/predict"
+  sportpredict: http://energy:3030/predict
+  prescription: http://aeknn:8987/prescription
+  agent: http://aeknn:8987/agent
+  csii: http://aeknn:8987/csii
+single: false # 当前是否接入其他服务

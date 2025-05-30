@@ -4,10 +4,6 @@ log:
   maxSize: 10       # megabytes
   maxBackups: 3
   maxAge: 28        # days
-swagger:
-  title: Blood Glucose Mini Program API
-  version: 0.1
-  host: localhost:8766
 apibase: /bgmp
 fslocation: files
 db:

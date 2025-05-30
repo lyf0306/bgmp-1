@@ -3,17 +3,17 @@ package main
 import (
 	"context"
 	"errors"
-	"github.com/bgmp/config"
-	"github.com/bgmp/router"
-	"github.com/bgmp/service"
-	"github.com/gin-gonic/gin"
-	log "github.com/sirupsen/logrus"
-	"github.com/spf13/viper"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/bgmp/config"
+	"github.com/bgmp/router"
+	"github.com/gin-gonic/gin"
+	log "github.com/sirupsen/logrus"
+	"github.com/spf13/viper"
 )
 
 func main() {
@@ -38,11 +38,6 @@ func main() {
 		if err := srv.ListenAndServe(); err != nil && errors.Is(err, http.ErrServerClosed) {
 			log.Printf("listen: %s\n", err)
 		}
-	}()
-
-	// 协程 开启 定时预测
-	go func() {
-		service.InitCron()
 	}()
 
 	// Wait for interrupt signal to gracefully shut down the server with
