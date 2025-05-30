@@ -50,7 +50,13 @@ services:
       retries: 5
   segrec:
     image: segrec:1.0
-    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     hostname: segrec
     restart: unless-stopped
     volumes:
@@ -62,7 +68,13 @@ services:
       - bgmp-network
   lapdepth:
     image: lapdepth:1.0
-    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     hostname: lapdepth
     restart: unless-stopped
     volumes:
