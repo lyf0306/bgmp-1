@@ -86,6 +86,60 @@ services:
       - /root/run.sh
     networks:
       - bgmp-network
+  micn:
+    image: micn:1.0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    hostname: micn
+    restart: unless-stopped
+    volumes:
+      - /root/important/mpcode/shdm:/root/shdm
+    command:
+      - bash
+      - /root/run.sh
+    networks:
+      - bgmp-network
+  energy:
+    image: energy:1.0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    hostname: energy
+    restart: unless-stopped
+    volumes:
+      - /root/important/mpcode/energy:/root/energy
+    command:
+      - bash
+      - /root/run.sh
+    networks:
+      - bgmp-network
+  aeknn:
+    image: aeknn:1.0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    hostname: aeknn
+    restart: unless-stopped
+    volumes:
+      - /root/important/mpcode/aeknn:/root/ykw
+    command:
+      - bash
+      - /root/run.sh
+    networks:
+      - bgmp-network
 
 networks:
   bgmp-network:
