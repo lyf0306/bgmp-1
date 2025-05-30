@@ -28,6 +28,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+    environment:
+      - TZ=Asia/Shanghai
     networks:
       - bgmp-network
   mysql:
