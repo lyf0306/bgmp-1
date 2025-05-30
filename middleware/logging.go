@@ -3,13 +3,14 @@ package middleware
 import (
 	"bytes"
 	"encoding/json"
+	"io"
+	"net/http"
+	"time"
+
 	"github.com/bgmp/handler"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	log "github.com/sirupsen/logrus"
-	"io"
-	"net/http"
-	"time"
 )
 
 type bodyLogWriter struct {
@@ -85,5 +86,5 @@ func Logging(c *gin.Context) {
 			"latency":   latency,
 		}).Info()
 	}
-	log.Info("------------------------------------------------------------------")
+	log.Info("------------------------------------------------------------------\n")
 }

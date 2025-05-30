@@ -1,11 +1,12 @@
 package config
 
 import (
+	"time"
+
 	runtime "github.com/banzaicloud/logrus-runtime-formatter"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
 	"gopkg.in/natefinch/lumberjack.v2"
-	"time"
 )
 
 var (
@@ -52,7 +53,11 @@ func Init() {
 	}}
 	formatter.Line = true
 	log.SetFormatter(&formatter)
-	log.SetLevel(log.DebugLevel)
+	level := log.DebugLevel
+	if viper.GetString("log.level") == "info" {
+		level = log.InfoLevel
+	}
+	log.SetLevel(level)
 	log.SetOutput(&logger)
 
 	// mysql
