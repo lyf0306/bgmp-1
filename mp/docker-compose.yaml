@@ -20,7 +20,7 @@ services:
     networks:
       - bgmp-network
   backend:
-    image: bgmp:1.1
+    image: bgmp:1.2
     hostname: backend
     restart: unless-stopped
     volumes:
