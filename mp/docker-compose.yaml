@@ -52,6 +52,7 @@ services:
       retries: 5
   segrec:
     image: segrec:1.0
+    tty: true
     deploy:
       resources:
         reservations:
@@ -70,6 +71,7 @@ services:
       - bgmp-network
   lapdepth:
     image: lapdepth:1.0
+    tty: true
     deploy:
       resources:
         reservations:
@@ -88,6 +90,7 @@ services:
       - bgmp-network
   micn:
     image: micn:1.0
+    tty: true
     deploy:
       resources:
         reservations:
@@ -106,6 +109,7 @@ services:
       - bgmp-network
   energy:
     image: energy:1.0
+    tty: true
     deploy:
       resources:
         reservations:
@@ -124,6 +128,7 @@ services:
       - bgmp-network
   aeknn:
     image: aeknn:1.0
+    tty: true
     deploy:
       resources:
         reservations:
