@@ -95,7 +95,7 @@ func Prescription(bgs []model.Bg, extra *AgentExtra, therapy *model.InsulinThera
 	}
 	for _, v := range bgs {
 		length += 1
-		temp_str = fmt.Sprintf("[\"%s\",%f],", v.Time.Format("2006-01-02 15:04:05"), v.Value*MG_L_TO_MMOL_L)
+		temp_str = fmt.Sprintf("[\"%s\",%f],", v.Time.Format("2006-01-02 15:04:05"), v.Value)
 		str += temp_str
 	}
 	if length < 96 {
