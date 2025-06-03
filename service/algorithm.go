@@ -4,14 +4,15 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/bgmp/config"
-	"github.com/bgmp/model"
-	log "github.com/sirupsen/logrus"
 	"io/ioutil"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/bgmp/config"
+	"github.com/bgmp/model"
+	log "github.com/sirupsen/logrus"
 )
 
 const MG_L_TO_MMOL_L = 18.1818
@@ -147,6 +148,17 @@ func Prescription(bgs []model.Bg, extra *AgentExtra, therapy *model.InsulinThera
 
 type PrescriptionResult struct {
 	Prescription string `json:"prescription"`
+	Therapy      struct {
+		Pump_0_3       float32 `json:"pump_0_3"`
+		Pump_3_8       float32 `json:"pump_3_8"`
+		Pump_8_12      float32 `json:"pump_8_12"`
+		Pump_12_16     float32 `json:"pump_12_16"`
+		Pump_16_20     float32 `json:"pump_16_20"`
+		Pump_20_24     float32 `json:"pump_20_24"`
+		BreakfastBolus float32 `json:"breakfast_bolus"`
+		LunchBolus     float32 `json:"lunch_bolus"`
+		DinnerBolus    float32 `json:"dinner_bolus"`
+	} `json:"therapy"`
 }
 
 func Agent(bgs []model.Bg, extra *AgentExtra) ([][]string, error) {
