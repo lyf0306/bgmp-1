@@ -26,4 +26,5 @@ algorithm:
   prescription: http://localhost:8987/prescription
   agent: http://localhost:8987/agent
   csii: http://localhost:8987/csii
+  file: http://localhost:8987/file
 single: true # 当前是否接入其他服务

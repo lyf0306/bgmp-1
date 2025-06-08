@@ -25,4 +25,5 @@ algorithm:
   prescription: http://aeknn:8987/prescription
   agent: http://aeknn:8987/agent
   csii: http://aeknn:8987/csii
+  file: http://aeknn:8987/file
 single: false # 当前是否接入其他服务

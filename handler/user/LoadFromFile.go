@@ -2,6 +2,10 @@ package user
 
 import (
 	"errors"
+	"net/http"
+	"strconv"
+	"time"
+
 	"github.com/bgmp/config"
 	"github.com/bgmp/handler"
 	"github.com/bgmp/middleware"
@@ -9,9 +13,6 @@ import (
 	"github.com/bgmp/service"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
-	"net/http"
-	"strconv"
-	"time"
 )
 
 func (b Base) SelectCols(c *gin.Context, req *ColsRequest) []string {
@@ -171,23 +172,26 @@ func saveData(fid string, t string, value string, userId uint) error {
 }
 
 func (b Base) LoadDataFromSpecificFile(c *gin.Context, req *LoadDataFromSpecificFileRequest) *struct{} {
-	t := ""
-	value := ""
-	switch req.Category {
-	case "小贝壳":
-		t = "时间"
-		value = "数值"
-	case "瞬感":
-		t = "时间"
-		value = "葡萄糖历史记录（mmol/L）"
-	default:
-		handler.ReplyError(c, http.StatusOK, "暂未支持")
-		return nil
-	}
+	// t := ""
+	// value := ""
+	// switch req.Category {
+	// case "小贝壳":
+	// 	t = "时间"
+	// 	value = "数值"
+	// case "瞬感":
+	// 	t = "时间"
+	// 	value = "葡萄糖历史记录（mmol/L）"
+	// default:
+	// 	handler.ReplyError(c, http.StatusOK, "暂未支持")
+	// 	return nil
+	// }
 
-	err := saveData(req.Sid, t, value, req.UserID)
+	// err := saveData(req.Sid, t, value, req.UserID)
+
+	err := service.File(req.Sid, req.UserID, req.Category)
+
 	if err != nil {
-		handler.ReplyError(c, http.StatusOK, err.Error())
+		handler.ReplyError(c, http.StatusBadRequest, err.Error())
 		return nil
 	}
 	return &struct{}{}

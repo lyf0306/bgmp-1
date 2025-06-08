@@ -101,6 +101,10 @@ func GetSportPredictUrl() string {
 	return viper.GetString("algorithm.sportpredict")
 }
 
+func GetFileUrl() string {
+	return viper.GetString("algorithm.file")
+}
+
 func GetPrescriptionUrl() string {
 	return viper.GetString("algorithm.prescription")
 }

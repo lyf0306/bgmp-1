@@ -3,6 +3,7 @@ package service
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/ioutil"
 	"net/http"
@@ -83,6 +84,46 @@ func BgPredict(bgs []model.Bg) []PredictResult {
 type PredictResult struct {
 	Time  int64   `json:"time"`
 	Value float64 `json:"value"`
+}
+
+func File(sid string, userID uint, category string) error {
+	url := config.GetFileUrl()
+	jsonData, _ := json.Marshal(struct {
+		Sid      string `json:"sid"`
+		UserID   uint   `json:"user_id"`
+		Category string `json:"category"`
+	}{
+		Sid:      sid,
+		UserID:   userID,
+		Category: category,
+	})
+
+	resp, err := http.Post(url, "text/plain", bytes.NewBuffer(jsonData))
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		return err
+	}
+
+	var fileRes FileResult
+	err = json.Unmarshal(body, &fileRes)
+	if err != nil {
+		return err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		return errors.New(fileRes.Message)
+	}
+
+	return nil
+}
+
+type FileResult struct {
+	Message string `json:"message"`
 }
 
 func Prescription(bgs []model.Bg, extra *AgentExtra, therapy *model.InsulinTherapy) (*PrescriptionResult, error) {
