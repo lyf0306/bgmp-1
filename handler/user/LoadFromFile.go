@@ -188,8 +188,33 @@ func (b Base) LoadDataFromSpecificFile(c *gin.Context, req *LoadDataFromSpecific
 
 	// err := saveData(req.Sid, t, value, req.UserID)
 
-	err := service.File(req.Sid, req.UserID, req.Category)
+	fileRes, err := service.File(req.Sid, req.Category)
+	if err != nil {
+		handler.ReplyError(c, http.StatusBadRequest, err.Error())
+		return nil
+	}
 
+	bgs := make([]*model.Bg, 0)
+	for index := 0; index < len(fileRes.Seq); index++ {
+		actualTime, err := time.ParseInLocation(`2006-01-02 15:04:05`, fileRes.Seq[index].Time, time.Local)
+		if err != nil {
+			log.Debugf("解析 %s 为时间格式失败", fileRes.Seq[index].Time)
+			continue
+		}
+
+		bgs = append(bgs, &model.Bg{
+			BgMeta: model.BgMeta{
+				UserId: req.UserID,
+			},
+			BgField: model.BgField{
+				Time:  actualTime,
+				Value: fileRes.Seq[index].Value,
+				Type:  1,
+			},
+		})
+	}
+
+	err = model.SaveBgsFromFile(bgs)
 	if err != nil {
 		handler.ReplyError(c, http.StatusBadRequest, err.Error())
 		return nil

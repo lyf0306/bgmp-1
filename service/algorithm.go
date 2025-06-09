@@ -86,44 +86,46 @@ type PredictResult struct {
 	Value float64 `json:"value"`
 }
 
-func File(sid string, userID uint, category string) error {
+func File(sid string, category string) (*FileResult, error) {
 	url := config.GetFileUrl()
 	jsonData, _ := json.Marshal(struct {
 		Sid      string `json:"sid"`
-		UserID   uint   `json:"user_id"`
 		Category string `json:"category"`
 	}{
 		Sid:      sid,
-		UserID:   userID,
 		Category: category,
 	})
 
 	resp, err := http.Post(url, "text/plain", bytes.NewBuffer(jsonData))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer resp.Body.Close()
 
 	body, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	var fileRes FileResult
 	err = json.Unmarshal(body, &fileRes)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return errors.New(fileRes.Message)
+		return nil, errors.New(fileRes.Message)
 	}
 
-	return nil
+	return &fileRes, nil
 }
 
 type FileResult struct {
 	Message string `json:"message"`
+	Seq     []struct {
+		Time  string  `json:"time"`
+		Value float64 `json:"value"`
+	} `json:"seq"`
 }
 
 func Prescription(bgs []model.Bg, extra *AgentExtra, therapy *model.InsulinTherapy) (*PrescriptionResult, error) {
