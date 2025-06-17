@@ -1,6 +1,6 @@
 services:
   caddy:
-    image: caddy
+    image: caddy-ali
     restart: unless-stopped
     volumes:
       - /root/important/caddy/Caddyfile:/etc/caddy/Caddyfile
