@@ -346,3 +346,40 @@ type CsiiResult struct {
 	Basal float32 `json:"basal,omitempty"`
 	Bolus float32 `json:"bolus"`
 }
+
+func RfPredict(req *RfPredictRequest) (*RfPredictResult, error) {
+	jsonData, err := json.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	url := config.GetRfPredictUrl() // 需要在config中添加这个URL
+	
+	resp, err := http.Post(url, "application/json", bytes.NewBuffer(jsonData))
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	var result RfPredictResult
+	err = json.Unmarshal(body, &result)
+	if err != nil {
+		return nil, err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, errors.New("prediction failed")
+	}
+
+	return &result, nil
+}
+
+type RfPredictResult struct {
+	Status     string  `json:"status"`
+	Prediction float64 `json:"prediction"`
+}
