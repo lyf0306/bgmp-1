@@ -117,6 +117,10 @@ func GetCsiiUrl() string {
 	return viper.GetString("algorithm.csii")
 }
 
+func GetRfPredictUrl() string {
+	return viper.GetString("algorithm.rfpredict")
+}
+
 func InitForTest() {
 	// init config
 	if err := LoadCfg(); err != nil {
