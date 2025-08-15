@@ -5,6 +5,10 @@ import (
 	"github.com/bgmp/handler"
 	"github.com/bgmp/service"
 	"github.com/gin-gonic/gin"
+    "github.com/bgmp/config"
+	"github.com/bgmp/middleware"
+	"github.com/bgmp/model"
+	"github.com/bgmp/service"
 )
 
 func (b Base) RfPredict(c *gin.Context, req *RfPredictRequest) *RfPredictResponse {
